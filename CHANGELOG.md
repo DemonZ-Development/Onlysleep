@@ -4,6 +4,13 @@
 
 ---
 
+## [1.4.3] - 2026-10-05
+
+### Added
+- Added an Halloween Easter egg
+
+---
+
 ## [1.4.2] - 2026-09-20
 
 ### Changed

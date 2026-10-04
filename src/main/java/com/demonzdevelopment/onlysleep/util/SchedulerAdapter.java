@@ -55,6 +55,20 @@ public final class SchedulerAdapter {
         return new BukkitScheduledTask(bt);
     }
 
+    public static void runPlayerTask(JavaPlugin plugin, org.bukkit.entity.Player player, Runnable task) {
+        if (!isFolia()) {
+            Bukkit.getScheduler().runTask(plugin, task);
+            return;
+        }
+        try {
+            Object scheduler = player.getClass().getMethod("getScheduler").invoke(player);
+            scheduler.getClass().getMethod("run", org.bukkit.plugin.Plugin.class, Consumer.class, Runnable.class)
+                .invoke(scheduler, plugin, (Consumer<Object>) ignored -> task.run(), (Runnable) () -> {});
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Failed to schedule Folia player task", e);
+        }
+    }
+
     public static ScheduledTask runGlobalTaskTimer(JavaPlugin plugin, Runnable task, long delay, long period) {
         if (isFolia()) {
             return runFoliaGlobalTask(plugin, task, delay, period);
