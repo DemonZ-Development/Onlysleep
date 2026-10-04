@@ -36,6 +36,11 @@ public class PermissionHandler {
         return Permissions.check(player, "onlysleep.update", 2);
     }
 
+    public boolean isHalloweenRecipient(ServerPlayer player) {
+        return (mod.server() != null && mod.server().getPlayerList().isOp(player.nameAndId()))
+            || Permissions.check(player, "onlysleep.admin", false);
+    }
+
     public boolean canConfig(CommandSourceStack source) {
         return Permissions.check(source, "onlysleep.config", 2) || Permissions.check(source, "onlysleep.reload", 2) || Permissions.check(source, "onlysleep.admin", 2);
     }

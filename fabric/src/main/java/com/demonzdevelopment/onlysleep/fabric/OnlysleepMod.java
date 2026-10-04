@@ -5,11 +5,13 @@ import com.demonzdevelopment.onlysleep.fabric.scheduler.TaskScheduler;
 import com.demonzdevelopment.onlysleep.fabric.tracker.AfkTracker;
 import com.demonzdevelopment.onlysleep.fabric.tracker.OfflinePlayerTracker;
 import com.demonzdevelopment.onlysleep.fabric.util.UpdateChecker;
+import com.demonzdevelopment.onlysleep.seasonal.HalloweenEasterEgg;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
 import org.slf4j.Logger;
@@ -33,6 +35,7 @@ public class OnlysleepMod implements ModInitializer {
 
     private UpdateChecker updateChecker;
     private TaskScheduler.Task updateCheckerTask;
+    private volatile HalloweenEasterEgg halloween;
     private long tickCounter = 0;
 
     private volatile MinecraftServer server;
@@ -73,6 +76,16 @@ public class OnlysleepMod implements ModInitializer {
             }
         });
 
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            halloween = new HalloweenEasterEgg("Onlysleep-Fabric", LOGGER::info, () -> server.execute(() ->
+                server.getPlayerList().getPlayers().forEach(this::greetHalloween)));
+            halloween.start();
+        });
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> greetHalloween(handler.player));
+
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            if (halloween != null) halloween.close();
+        });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> shutdown());
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
@@ -86,9 +99,19 @@ public class OnlysleepMod implements ModInitializer {
         }
 
         LOGGER.info("Onlysleep v{} by Demonz Development initialised", version());
+        LOGGER.info("Please consider joining our Discord server! We really need your support to keep Onlysleep alive: https://discord.gg/zCkE44hsBR");
+    }
+
+    private void greetHalloween(net.minecraft.server.level.ServerPlayer player) {
+        HalloweenEasterEgg current = halloween;
+        if (current != null && permissions.isHalloweenRecipient(player)) {
+            current.greetPlayer(player.getUUID(), message -> player.sendSystemMessage(
+                net.minecraft.network.chat.Component.literal("[Onlysleep] " + message)));
+        }
     }
 
     private void shutdown() {
+        if (halloween != null) halloween.close();
         if (updateCheckerTask != null) {
             updateCheckerTask.cancel();
             updateCheckerTask = null;

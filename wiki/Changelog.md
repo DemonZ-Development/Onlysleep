@@ -2,6 +2,12 @@
 
 ---
 
+## [1.4.3] - 2026-10-05
+
+- Added an Halloween Easter egg
+
+---
+
 ## [1.4.2] - 2026-09-20
  
 - update to minecraft 26.3 on paper and fabric

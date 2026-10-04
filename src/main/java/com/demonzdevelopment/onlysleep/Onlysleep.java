@@ -4,6 +4,7 @@ import com.demonzdevelopment.onlysleep.config.ConfigManager;
 import com.demonzdevelopment.onlysleep.listener.SleepListener;
 import com.demonzdevelopment.onlysleep.manager.SleepManager;
 import com.demonzdevelopment.onlysleep.command.OnlysleepCommand;
+import com.demonzdevelopment.onlysleep.seasonal.HalloweenEasterEgg;
 import com.demonzdevelopment.onlysleep.util.AfkTracker;
 import com.demonzdevelopment.onlysleep.util.OfflinePlayerTracker;
 import com.demonzdevelopment.onlysleep.util.PlatformAdapter;
@@ -15,6 +16,7 @@ import org.bstats.charts.SimplePie;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.world.WorldLoadEvent;
 import org.bukkit.event.world.WorldUnloadEvent;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -30,6 +32,7 @@ public final class Onlysleep extends JavaPlugin {
     private UpdateChecker updateChecker;
     private SchedulerAdapter.ScheduledTask updateCheckerTask;
     private PlatformAdapter.ServerPlatform platform;
+    private volatile HalloweenEasterEgg halloween;
 
     @Override
     public void onEnable() {
@@ -76,10 +79,13 @@ public final class Onlysleep extends JavaPlugin {
 
         getLogger().info("Onlysleep v" + getDescription().getVersion() + " by Demonz Development enabled!");
         getLogger().info("Running on " + platform.getDisplayName() + " " + PlatformAdapter.getMinecraftVersion());
+        getLogger().info("Please consider joining our Discord server! We really need your support to keep Onlysleep alive: https://discord.gg/zCkE44hsBR");
+        initializeHalloween();
     }
 
     @Override
     public void onDisable() {
+        if (halloween != null) halloween.close();
         if (updateCheckerTask != null) {
             updateCheckerTask.cancel();
             updateCheckerTask = null;
@@ -92,6 +98,27 @@ public final class Onlysleep extends JavaPlugin {
         AfkTracker.shutdown();
         instance = null;
         getLogger().info("Onlysleep v" + getDescription().getVersion() + " disabled!");
+    }
+
+    private void initializeHalloween() {
+        halloween = new HalloweenEasterEgg("Onlysleep", getLogger()::info, () ->
+            SchedulerAdapter.runGlobalTask(this, () -> Bukkit.getOnlinePlayers().forEach(player ->
+                SchedulerAdapter.runPlayerTask(this, player, () -> greetHalloween(player)))));
+        getServer().getPluginManager().registerEvents(new Listener() {
+            @EventHandler
+            public void onJoin(PlayerJoinEvent event) {
+                greetHalloween(event.getPlayer());
+            }
+        }, this);
+        halloween.start();
+    }
+
+    private void greetHalloween(org.bukkit.entity.Player player) {
+        HalloweenEasterEgg current = halloween;
+        if (current != null && player.isOnline()
+            && (player.isOp() || player.hasPermission("onlysleep.admin"))) {
+            current.greetPlayer(player.getUniqueId(), message -> player.sendMessage("[Onlysleep] " + message));
+        }
     }
 
     private void initializeMetrics() {
