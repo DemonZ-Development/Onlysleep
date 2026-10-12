@@ -2,8 +2,10 @@ package com.demonzdevelopment.onlysleep.manager;
 
 import com.demonzdevelopment.onlysleep.Onlysleep;
 import com.demonzdevelopment.onlysleep.config.ConfigManager;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.GameRule;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -69,8 +71,8 @@ class SleepManagerTest {
         lenient().when(player2.getUniqueId()).thenReturn(uuid2);
         lenient().when(player1.getWorld()).thenReturn(world);
         lenient().when(player2.getWorld()).thenReturn(world);
-        lenient().when(player1.getDisplayName()).thenReturn("Player1");
-        lenient().when(player2.getDisplayName()).thenReturn("Player2");
+        lenient().when(player1.displayName()).thenReturn(Component.text("Player1"));
+        lenient().when(player2.displayName()).thenReturn(Component.text("Player2"));
         lenient().when(player1.getName()).thenReturn("Player1");
         lenient().when(player2.getName()).thenReturn("Player2");
         lenient().when(player1.isOnline()).thenReturn(true);
@@ -409,7 +411,7 @@ class SleepManagerTest {
         lenient().when(playerInWorld2.getWorld()).thenReturn(world2);
         lenient().when(playerInWorld2.isOnline()).thenReturn(true);
         lenient().when(playerInWorld2.isSleeping()).thenReturn(true);
-        lenient().when(playerInWorld2.getDisplayName()).thenReturn("Player3");
+        lenient().when(playerInWorld2.displayName()).thenReturn(Component.text("Player3"));
 
         try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
             bukkit.when(() -> Bukkit.getPlayer(uuid1)).thenReturn(player1);
@@ -573,8 +575,6 @@ class SleepManagerTest {
             sleepManager.applyGamerules();
 
             verify(gameruleAccess).set(world, 101);
-            verify(world, never()).getGameRuleValue(anyString());
-            verify(world, never()).setGameRuleValue(anyString(), anyString());
         }
     }
 
@@ -585,6 +585,12 @@ class SleepManagerTest {
                 return "world";
             }
             if (invocation.getMethod().getName().equals("getGameRuleValue")) {
+                Object rule = invocation.getArgument(0);
+                if (rule instanceof String) {
+                    throw new IllegalArgumentException("Unknown gamerule: " + rule);
+                }
+            }
+            if (invocation.getMethod().getName().equals("setGameRuleValue")) {
                 Object rule = invocation.getArgument(0);
                 if (rule instanceof String) {
                     throw new IllegalArgumentException("Unknown gamerule: " + rule);
