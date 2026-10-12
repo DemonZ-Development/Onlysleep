@@ -6,7 +6,6 @@ import com.demonzdevelopment.onlysleep.manager.SleepManager;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.PluginDescriptionFile;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,9 +39,6 @@ class SleepPlaceholderExpansionTest {
     @Mock
     private PlatformAdapter.ServerPlatform platform;
 
-    @Mock
-    private PluginDescriptionFile description;
-
     private SleepPlaceholderExpansion expansion;
 
     private final UUID playerUuid = UUID.randomUUID();
@@ -52,9 +48,8 @@ class SleepPlaceholderExpansionTest {
         lenient().when(plugin.getSleepManager()).thenReturn(sleepManager);
         lenient().when(plugin.getConfigManager()).thenReturn(configManager);
         lenient().when(plugin.getPlatform()).thenReturn(platform);
-        lenient().when(plugin.getDescription()).thenReturn(description);
-        lenient().when(description.getVersion()).thenReturn("1.0.0");
-        lenient().when(description.getAuthors()).thenReturn(java.util.Collections.singletonList("Demonz Development"));
+        lenient().when(plugin.version()).thenReturn("1.0.0");
+        lenient().when(plugin.authors()).thenReturn(java.util.List.of("Demonz Development"));
         lenient().when(platform.getDisplayName()).thenReturn("Paper");
 
         lenient().when(player.getWorld()).thenReturn(world);
