@@ -2,6 +2,16 @@
 
 ---
 
+## [1.4.4] - 2026-10-12
+
+- Fixed the four ReDoS-prone regexes reported by code scanning
+- Replaced deprecated Bukkit APIs (`getDescription`, `getDisplayName`, `sendTitle`, `Sound.valueOf`, `TextComponent.fromLegacyText`, `Spigot.sendMessage`, `World.get/setGameRuleValue`) with Adventure/registry equivalents
+- Removed dead code (unused `totalSteps`, unused `sender` parameter) and null-hardened Fabric world/gamemode handling
+- Update checks now link to https://demonz.org/projects/onlysleep, Modrinth link kept
+- Halloween countdown is now colourised
+
+---
+
 ## [1.4.3] - 2026-10-05
 
 - Added an Halloween Easter egg
