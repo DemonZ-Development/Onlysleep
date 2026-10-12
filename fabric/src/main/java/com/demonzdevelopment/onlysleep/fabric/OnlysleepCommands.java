@@ -341,7 +341,15 @@ public class OnlysleepCommands {
             case "title" -> { mod.config().setValue("ui.title.enabled", parseBool(value)); yield true; }
             case "sounds" -> { mod.config().setValue("sounds.enabled", parseBool(value)); yield true; }
             case "managegamerule", "manage-gamerule" -> { mod.config().setManageGamerule(parseBool(value)); yield true; }
-            case "afktime" -> { int v = parseNonNegativeInt(value, "afktime"); mod.config().setValue("afk-detection.time-seconds", v); AfkTracker.shutdown(); if (v > 0) AfkTracker.init(v); yield true; }
+            case "afktime" -> {
+                int v = parseNonNegativeInt(value, "afktime");
+                mod.config().setValue("afk-detection.time-seconds", v);
+                AfkTracker.shutdown();
+                if (v > 0) {
+                    AfkTracker.init(v);
+                }
+                yield true;
+            }
             case "countafk" -> { mod.config().setValue("count-afk-as-sleeping", parseBool(value)); yield true; }
             case "excludeafk" -> { mod.config().setValue("exclude-afk-from-total", parseBool(value)); yield true; }
             default -> {
@@ -409,9 +417,10 @@ public class OnlysleepCommands {
         send(src, LegacyText.of("&aSet &b" + key + " &ato &b" + next));
     }
 
-    private void handleWorld(CommandSourceStack src, String action, String world) {
+    private void handleWorld(CommandSourceStack src, String rawAction, String world) {
         if (!mod.permissions().canManageWorld(src)) { send(src, mod.config().getMessage("command.no-permission")); return; }
-        if (action == null || action.equals("list")) {
+        final String action = rawAction == null ? "list" : rawAction;
+        if (action.equals("list")) {
             var list = mod.config().getStringList("disabled-worlds");
             send(src, LegacyText.of("&eDisabled worlds: " + (list.isEmpty() ? "none" : String.join(", ", list))));
             if (world == null) return;
@@ -428,9 +437,10 @@ public class OnlysleepCommands {
         if (mod.server()!=null) mod.sleepManager().applyGamerules(mod.server());
     }
 
-    private void handleGamemode(CommandSourceStack src, String action, String gm) {
+    private void handleGamemode(CommandSourceStack src, String rawAction, String gm) {
         if (!mod.permissions().canManageGamemode(src)) { send(src, mod.config().getMessage("command.no-permission")); return; }
-        if (action == null || action.equals("list")) {
+        final String action = rawAction == null ? "list" : rawAction;
+        if (action.equals("list")) {
             var list = mod.config().getStringList("disabled-gamemodes");
             send(src, LegacyText.of("&eDisabled gamemodes: " + (list.isEmpty() ? "none" : String.join(", ", list))));
             if (gm == null) return;
@@ -497,16 +507,31 @@ public class OnlysleepCommands {
     }
 
     private String uploadToPaste(String c) throws Exception {
-        java.net.URL url = new java.net.URL("https://paste.mcsrv.top/documents");
+        java.net.URL url = java.net.URI.create("https://paste.mcsrv.top/documents").toURL();
         java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
         conn.setRequestMethod("POST"); conn.setDoOutput(true); conn.setRequestProperty("Content-Type", "text/plain; charset=utf-8");
         conn.setConnectTimeout(5000); conn.setReadTimeout(5000);
         try (java.io.OutputStream os = conn.getOutputStream()) { os.write(c.getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
         if (conn.getResponseCode()!=200) throw new java.io.IOException("HTTP " + conn.getResponseCode());
         String resp = new String(conn.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        String key = resp.replaceAll(".*\"key\"\\s*:\\s*\"([^\"]+)\".*", "$1");
-        if (key.equals(resp)) throw new java.io.IOException(resp);
+        String key = extractJsonStringValue(resp, "\"key\"");
+        if (key == null) throw new java.io.IOException("Unexpected paste response: " + resp);
         return "https://paste.mcsrv.top/" + key;
+    }
+
+    private static String extractJsonStringValue(String json, String field) {
+        int cursor = json.indexOf(field);
+        if (cursor < 0) return null;
+        cursor += field.length();
+        while (cursor < json.length() && Character.isWhitespace(json.charAt(cursor))) cursor++;
+        if (cursor >= json.length() || json.charAt(cursor) != ':') return null;
+        cursor++;
+        while (cursor < json.length() && Character.isWhitespace(json.charAt(cursor))) cursor++;
+        if (cursor >= json.length() || json.charAt(cursor) != '"') return null;
+        cursor++;
+        int end = json.indexOf('"', cursor);
+        if (end < 0) return null;
+        return json.substring(cursor, end);
     }
 
     private boolean parseBool(String v) {
