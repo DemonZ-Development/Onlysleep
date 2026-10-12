@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 public final class UpdateChecker {
 
     private static final String MODRINTH_API = "https://api.modrinth.com/v2/project/onlysleep/version";
-    private static final Pattern VERSION_PATTERN = Pattern.compile("(\\d+)\\.(\\d+)\\.(\\d+)");
+    private static final Pattern VERSION_PATTERN = Pattern.compile("(\\d++)\\.(\\d++)\\.(\\d++)");
 
     private final Onlysleep plugin;
 
@@ -30,7 +30,7 @@ public final class UpdateChecker {
                 connection.setRequestMethod("GET");
                 connection.setConnectTimeout(5000);
                 connection.setReadTimeout(5000);
-                connection.setRequestProperty("User-Agent", "Onlysleep/" + plugin.getDescription().getVersion());
+                connection.setRequestProperty("User-Agent", "Onlysleep/" + plugin.version());
 
                 int responseCode = connection.getResponseCode();
                 if (responseCode != 200) {
@@ -53,7 +53,7 @@ public final class UpdateChecker {
                         if (endIdx != -1) {
                             String latestVersion = json.substring(startIdx, endIdx);
                             boolean updateAvailable =
-                                compareVersions(plugin.getDescription().getVersion(), latestVersion) < 0;
+                                compareVersions(plugin.version(), latestVersion) < 0;
                             return new UpdateResult(
                                 updateAvailable,
                                 latestVersion,
