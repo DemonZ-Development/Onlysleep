@@ -14,6 +14,7 @@ import com.demonzdevelopment.onlysleep.util.UpdateChecker;
 import org.bstats.bukkit.Metrics;
 import org.bstats.charts.SimplePie;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -22,6 +23,7 @@ import org.bukkit.event.world.WorldUnloadEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class Onlysleep extends JavaPlugin {
@@ -77,7 +79,7 @@ public final class Onlysleep extends JavaPlugin {
             getLogger().info("Offline player tracker initialised for require-all-players-online");
         }
 
-        getLogger().info("Onlysleep v" + getDescription().getVersion() + " by Demonz Development enabled!");
+        getLogger().info("Onlysleep v" + version() + " by Demonz Development enabled!");
         getLogger().info("Running on " + platform.getDisplayName() + " " + PlatformAdapter.getMinecraftVersion());
         getLogger().info("Please consider joining our Discord server! We really need your support to keep Onlysleep alive: https://discord.gg/zCkE44hsBR");
         initializeHalloween();
@@ -97,7 +99,7 @@ public final class Onlysleep extends JavaPlugin {
         OfflinePlayerTracker.shutdown();
         AfkTracker.shutdown();
         instance = null;
-        getLogger().info("Onlysleep v" + getDescription().getVersion() + " disabled!");
+        getLogger().info("Onlysleep v" + version() + " disabled!");
     }
 
     private void initializeHalloween() {
@@ -117,7 +119,8 @@ public final class Onlysleep extends JavaPlugin {
         HalloweenEasterEgg current = halloween;
         if (current != null && player.isOnline()
             && (player.isOp() || player.hasPermission("onlysleep.admin"))) {
-            current.greetPlayer(player.getUniqueId(), message -> player.sendMessage("[Onlysleep] " + message));
+            current.greetPlayer(player.getUniqueId(), message ->
+                player.sendMessage(ChatColor.translateAlternateColorCodes('&', "[Onlysleep] " + message)));
         }
     }
 
@@ -172,15 +175,15 @@ public final class Onlysleep extends JavaPlugin {
         updateChecker.checkAsync().thenAccept(result -> {
             if (result.isUpdateAvailable()) {
                 getLogger().info("Update available: " + result.getLatestVersion() +
-                    " (Current: " + getDescription().getVersion() + ")");
+                    " (Current: " + version() + ")");
                 getLogger().info("Download at: https://modrinth.com/plugin/onlysleep");
-                getLogger().info("GitHub: https://github.com/DemonZ-Development/Onlysleep");
+                getLogger().info("Project page: https://demonz.org/projects/onlysleep");
 
                 final String finalNew = result.getLatestVersion();
                 SchedulerAdapter.runGlobalTask(this, () -> {
                     Map<String, String> placeholders = new HashMap<>();
                     placeholders.put("new", finalNew);
-                    placeholders.put("current", getDescription().getVersion());
+                    placeholders.put("current", version());
 
                     String msg = configManager.getMessage("update.available", placeholders);
                     String links = configManager.getMessage("update.available-links");
@@ -202,6 +205,14 @@ public final class Onlysleep extends JavaPlugin {
 
     public static Onlysleep getInstance() {
         return instance;
+    }
+
+    public String version() {
+        return getPluginMeta().getVersion();
+    }
+
+    public List<String> authors() {
+        return getPluginMeta().getAuthors();
     }
 
     public SleepManager getSleepManager() {
