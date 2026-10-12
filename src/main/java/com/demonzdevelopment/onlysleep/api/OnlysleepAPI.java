@@ -190,7 +190,7 @@ public final class OnlysleepAPI {
     public static void hook(JavaPlugin requester, java.util.function.Consumer<Onlysleep> onHook) {
         if (isAvailable()) {
             onHook.accept(requireInstance());
-            requester.getLogger().info("Hooked into Onlysleep v" + requireInstance().getDescription().getVersion());
+            requester.getLogger().info("Hooked into Onlysleep v" + requireInstance().version());
         }
     }
 }
