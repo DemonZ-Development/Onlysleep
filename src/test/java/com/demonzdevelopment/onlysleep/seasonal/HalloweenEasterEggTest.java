@@ -16,16 +16,28 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HalloweenEasterEggTest {
+    private static final String ORANGE_BOLD = "\u001B[1;38;5;208m";
+    private static final String PURPLE_BOLD = "\u001B[1;35m";
+    private static final String NUMBER_BOLD = "\u001B[1;38;5;220m";
+    private static final String RESET = "\u001B[0m";
+    private static final String GREETING = "&6&lHappy &c&lHalloween&6&l!&r";
+
+    private static String countdown(int days) {
+        return PURPLE_BOLD + "Halloween in " + RESET
+            + NUMBER_BOLD + days + (days == 1 ? " day" : " days") + RESET
+            + PURPLE_BOLD + "!" + RESET;
+    }
+
     @Test
     void startupCountdownAndHolidayAreLimitedToOctober() {
         String[][] cases = {
             {"2026-09-30T12:00:00Z", ""},
-            {"2026-10-01T12:00:00Z", "Halloween in 30 days!"},
-            {"2026-10-02T12:00:00Z", "Halloween in 29 days!"},
-            {"2026-10-30T12:00:00Z", "Halloween in 1 day!"},
-            {"2026-10-31T12:00:00Z", "Happy Halloween!"},
+            {"2026-10-01T12:00:00Z", countdown(30)},
+            {"2026-10-02T12:00:00Z", countdown(29)},
+            {"2026-10-30T12:00:00Z", countdown(1)},
+            {"2026-10-31T12:00:00Z", ORANGE_BOLD + "Happy Halloween!" + RESET},
             {"2026-11-01T12:00:00Z", ""},
-            {"2028-10-31T12:00:00Z", "Happy Halloween!"}
+            {"2028-10-31T12:00:00Z", ORANGE_BOLD + "Happy Halloween!" + RESET}
         };
         for (String[] example : cases) {
             try (Fixture f = new Fixture(example[0], "UTC")) {
@@ -41,8 +53,8 @@ class HalloweenEasterEggTest {
              Fixture california = new Fixture("2026-10-30T20:00:00Z", "America/Los_Angeles")) {
             india.egg.start();
             california.egg.start();
-            assertEquals(List.of("Happy Halloween!"), india.console);
-            assertEquals(List.of("Halloween in 1 day!"), california.console);
+            assertEquals(List.of(ORANGE_BOLD + "Happy Halloween!" + RESET), india.console);
+            assertEquals(List.of(countdown(1)), california.console);
         }
     }
 
@@ -54,7 +66,7 @@ class HalloweenEasterEggTest {
             assertEquals(TimeUnit.HOURS.toMillis(7), f.scheduler.initialDelayMillis);
             f.clock.instant = Instant.parse("2026-10-02T12:00:00Z");
             f.scheduler.periodic.run();
-            assertEquals(List.of("Halloween in 30 days!"), f.console);
+            assertEquals(List.of(countdown(30)), f.console);
             assertEquals(0, f.notifications.get());
         }
     }
@@ -67,7 +79,7 @@ class HalloweenEasterEggTest {
             f.clock.instant = Instant.parse("2026-10-30T18:30:00Z");
             f.scheduler.midnight.run();
             f.scheduler.periodic.run();
-            assertEquals(List.of("Halloween in 1 day!", "Happy Halloween!"), f.console);
+            assertEquals(List.of(countdown(1), ORANGE_BOLD + "Happy Halloween!" + RESET), f.console);
             assertEquals(2, f.notifications.get());
         }
     }
@@ -92,11 +104,11 @@ class HalloweenEasterEggTest {
             f.scheduler.periodic.run();
             f.egg.greetPlayer(player, messages::add);
             f.egg.greetPlayer(player, messages::add);
-            assertEquals(List.of("Happy Halloween!"), messages);
+            assertEquals(List.of(GREETING), messages);
             f.clock.instant = Instant.parse("2027-10-31T12:00:00Z");
             f.scheduler.periodic.run();
             f.egg.greetPlayer(player, messages::add);
-            assertEquals(List.of("Happy Halloween!", "Happy Halloween!"), messages);
+            assertEquals(List.of(GREETING, GREETING), messages);
         }
     }
 
@@ -109,7 +121,7 @@ class HalloweenEasterEggTest {
             f.scheduler.periodic.run();
             f.egg.greetPlayer(UUID.randomUUID(), ignored -> fail("Greeting after shutdown"));
             assertTrue(f.scheduler.isShutdown());
-            assertEquals(List.of("Halloween in 1 day!"), f.console);
+            assertEquals(List.of(countdown(1)), f.console);
             assertEquals(0, f.notifications.get());
         }
     }
