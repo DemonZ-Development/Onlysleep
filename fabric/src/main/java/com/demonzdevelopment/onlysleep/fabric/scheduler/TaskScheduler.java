@@ -9,7 +9,7 @@ public final class TaskScheduler {
     private final List<Task> tasks = new ArrayList<>();
     private long tick;
 
-    public final class Task {
+    public static final class Task {
         private long nextRunTick;
         private final long period;
         private final Runnable action;
