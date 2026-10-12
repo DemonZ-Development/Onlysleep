@@ -2,7 +2,7 @@ plugins {
     id("net.fabricmc.fabric-loom") version "1.18.0-alpha.17"
 }
 
-version = "1.4.3"
+version = "1.4.4"
 
 sourceSets.main {
     java.srcDir(rootProject.file("common/src/main/java"))
