@@ -4,6 +4,7 @@ import com.demonzdevelopment.onlysleep.fabric.config.FabricConfigManager;
 import com.demonzdevelopment.onlysleep.fabric.scheduler.TaskScheduler;
 import com.demonzdevelopment.onlysleep.fabric.tracker.AfkTracker;
 import com.demonzdevelopment.onlysleep.fabric.tracker.OfflinePlayerTracker;
+import com.demonzdevelopment.onlysleep.fabric.util.LegacyText;
 import com.demonzdevelopment.onlysleep.fabric.util.UpdateChecker;
 import com.demonzdevelopment.onlysleep.seasonal.HalloweenEasterEgg;
 import net.fabricmc.api.EnvType;
@@ -106,7 +107,7 @@ public class OnlysleepMod implements ModInitializer {
         HalloweenEasterEgg current = halloween;
         if (current != null && permissions.isHalloweenRecipient(player)) {
             current.greetPlayer(player.getUUID(), message -> player.sendSystemMessage(
-                net.minecraft.network.chat.Component.literal("[Onlysleep] " + message)));
+                LegacyText.of("[Onlysleep] " + message)));
         }
     }
 
@@ -132,7 +133,8 @@ public class OnlysleepMod implements ModInitializer {
         updateChecker.checkAsync().thenAccept(result -> {
             if (result.updateAvailable()) {
                 LOGGER.info("Update available: {} (Current: {})", result.latestVersion(), version());
-                LOGGER.info("Download at: https://modrinth.com/plugin/onlysleep");
+                LOGGER.info("Download at: https://modrinth.com/mod/onlysleep");
+                LOGGER.info("Project page: https://demonz.org/projects/onlysleep");
 
                 String latest = result.latestVersion();
                 scheduler.runSync(() -> {
