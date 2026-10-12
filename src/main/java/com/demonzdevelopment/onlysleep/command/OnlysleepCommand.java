@@ -10,6 +10,7 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -162,7 +163,7 @@ public class OnlysleepCommand implements CommandExecutor, TabCompleter {
             value = value.substring(1, value.length() - 1);
         }
         try {
-            boolean applied = applySet(sender, key, value);
+            boolean applied = applySet(key, value);
             if (applied) {
                 plugin.getSleepManager().applyGamerules();
                 Map<String, String> ph = new HashMap<>();
@@ -179,7 +180,7 @@ public class OnlysleepCommand implements CommandExecutor, TabCompleter {
         }
     }
 
-    private boolean applySet(CommandSender sender, String key, String value) {
+    private boolean applySet(String key, String value) {
         switch (key) {
             case "percentage":
             case "sleep-percentage":
@@ -371,7 +372,7 @@ public class OnlysleepCommand implements CommandExecutor, TabCompleter {
             return;
         }
         boolean next = !Boolean.parseBoolean(current);
-        applySet(sender, key, String.valueOf(next));
+        applySet(key, String.valueOf(next));
         plugin.getSleepManager().applyGamerules();
         Map<String, String> ph = new HashMap<>();
         ph.put("key", key);
@@ -476,7 +477,7 @@ public class OnlysleepCommand implements CommandExecutor, TabCompleter {
             StringBuilder sb = new StringBuilder();
             sb.append("=== Onlysleep Dump ===\n");
             sb.append("Timestamp: ").append(timestamp).append("\n");
-            sb.append("Plugin: Onlysleep v").append(plugin.getDescription().getVersion()).append("\n");
+            sb.append("Plugin: Onlysleep v").append(plugin.version()).append("\n");
             sb.append("Platform: ").append(plugin.getPlatform().getDisplayName()).append(" | MC: ").append(PlatformAdapter.getMinecraftVersion()).append("\n");
             sb.append("Server: ").append(org.bukkit.Bukkit.getVersion()).append(" | Bukkit: ").append(org.bukkit.Bukkit.getBukkitVersion()).append("\n");
             sb.append("Java: ").append(System.getProperty("java.version")).append(" (").append(System.getProperty("java.vendor")).append(")\n");
@@ -550,8 +551,6 @@ public class OnlysleepCommand implements CommandExecutor, TabCompleter {
 
 
             if (sender instanceof org.bukkit.entity.Player) {
-                org.bukkit.entity.Player pl = (org.bukkit.entity.Player) sender;
-
                 if (args.length > 1 && (args[1].equalsIgnoreCase("paste") || args[1].equalsIgnoreCase("upload"))) {
                     sender.sendMessage(ChatColor.YELLOW + "Uploading to paste...");
 
@@ -582,7 +581,7 @@ public class OnlysleepCommand implements CommandExecutor, TabCompleter {
     private String uploadToPaste(String content) throws Exception {
 
 
-        java.net.URL url = new java.net.URL("https://paste.mcsrv.top/documents");
+        java.net.URL url = URI.create("https://paste.mcsrv.top/documents").toURL();
         java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
         conn.setRequestMethod("POST");
         conn.setDoOutput(true);
@@ -597,9 +596,24 @@ public class OnlysleepCommand implements CommandExecutor, TabCompleter {
         String resp;
         try (java.io.InputStream is = conn.getInputStream()) { resp = new String(is.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8); }
 
-        String key = resp.replaceAll(".*\"key\"\\s*:\\s*\"([^\"]+)\".*", "$1");
-        if (key.equals(resp)) throw new java.io.IOException("Unexpected paste response: " + resp);
+        String key = extractJsonStringValue(resp, "\"key\"");
+        if (key == null) throw new java.io.IOException("Unexpected paste response: " + resp);
         return "https://paste.mcsrv.top/" + key;
+    }
+
+    private static String extractJsonStringValue(String json, String field) {
+        int cursor = json.indexOf(field);
+        if (cursor < 0) return null;
+        cursor += field.length();
+        while (cursor < json.length() && Character.isWhitespace(json.charAt(cursor))) cursor++;
+        if (cursor >= json.length() || json.charAt(cursor) != ':') return null;
+        cursor++;
+        while (cursor < json.length() && Character.isWhitespace(json.charAt(cursor))) cursor++;
+        if (cursor >= json.length() || json.charAt(cursor) != '"') return null;
+        cursor++;
+        int end = json.indexOf('"', cursor);
+        if (end < 0) return null;
+        return json.substring(cursor, end);
     }
 
     private boolean parseBool(String v) {
@@ -638,9 +652,9 @@ public class OnlysleepCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        String version = plugin.getDescription().getVersion();
-        String author = plugin.getDescription().getAuthors().isEmpty()
-            ? "Demonz Development" : plugin.getDescription().getAuthors().get(0);
+        String version = plugin.version();
+        String author = plugin.authors().isEmpty()
+            ? "Demonz Development" : plugin.authors().get(0);
 
         Map<String, String> placeholders = new HashMap<>();
         placeholders.put("version", version);
@@ -674,7 +688,7 @@ public class OnlysleepCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(ChatColor.translateAlternateColorCodes('&',
             "&7Minecraft: &b" + PlatformAdapter.getMinecraftVersion()));
         sender.sendMessage(ChatColor.translateAlternateColorCodes('&',
-            "&7Version: &b" + plugin.getDescription().getVersion()));
+            "&7Version: &b" + plugin.version()));
         sender.sendMessage(ChatColor.translateAlternateColorCodes('&',
             "&7Sleep %%: &b" + configManager.getSleepPercentage() + "%"));
         sender.sendMessage(ChatColor.translateAlternateColorCodes('&',
@@ -700,7 +714,7 @@ public class OnlysleepCommand implements CommandExecutor, TabCompleter {
                 if (result.isUpdateAvailable()) {
                     Map<String, String> placeholders = new HashMap<>();
                     placeholders.put("new", result.getLatestVersion());
-                    placeholders.put("current", plugin.getDescription().getVersion());
+                    placeholders.put("current", plugin.version());
                     sender.sendMessage(configManager.getMessage("update.available", placeholders));
                 } else {
                     sender.sendMessage(configManager.getMessage("update.current"));
