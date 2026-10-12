@@ -15,6 +15,14 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 public final class HalloweenEasterEgg implements AutoCloseable {
+
+    private static final String RESET = "\u001B[0m";
+    private static final String ORANGE_BOLD = "\u001B[1;38;5;208m";
+    private static final String PURPLE_BOLD = "\u001B[1;35m";
+    private static final String NUMBER_BOLD = "\u001B[1;38;5;220m";
+
+    private static final String GREETING = "&6&lHappy &c&lHalloween&6&l!&r";
+
     private final Clock clock;
     private final ScheduledExecutorService executor;
     private final Consumer<String> console;
@@ -57,7 +65,7 @@ public final class HalloweenEasterEgg implements AutoCloseable {
             if (days == 0) {
                 if (announcedYear != today.getYear()) {
                     announcedYear = today.getYear();
-                    console.accept("Happy Halloween!");
+                    console.accept(paint("Happy Halloween!"));
                 }
                 try {
                     notifyOperators.run();
@@ -65,10 +73,20 @@ public final class HalloweenEasterEgg implements AutoCloseable {
                     console.accept("Could not deliver Halloween greeting: " + failure.getMessage());
                 }
             } else if (startup) {
-                console.accept("Halloween in " + days + (days == 1 ? " day!" : " days!"));
+                console.accept(countdownMessage(days));
             }
         }
         scheduleMidnight();
+    }
+
+    private static String countdownMessage(int days) {
+        return PURPLE_BOLD + "Halloween in " + RESET
+            + NUMBER_BOLD + days + (days == 1 ? " day" : " days") + RESET
+            + PURPLE_BOLD + "!" + RESET;
+    }
+
+    private static String paint(String message) {
+        return ORANGE_BOLD + message + RESET;
     }
 
     private void scheduleMidnight() {
@@ -93,7 +111,7 @@ public final class HalloweenEasterEgg implements AutoCloseable {
             greetedPlayers.clear();
         }
         if (greetedPlayers.contains(playerId)) return;
-        sendMessage.accept("Happy Halloween!");
+        sendMessage.accept(GREETING);
         greetedPlayers.add(playerId);
     }
 
