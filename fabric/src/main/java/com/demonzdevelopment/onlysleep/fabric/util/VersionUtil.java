@@ -5,7 +5,7 @@ import java.util.regex.Pattern;
 
 public final class VersionUtil {
 
-    private static final Pattern VERSION_PATTERN = Pattern.compile("(\\d+)\\.(\\d+)\\.(\\d+)");
+    private static final Pattern VERSION_PATTERN = Pattern.compile("(\\d++)\\.(\\d++)\\.(\\d++)");
 
     private VersionUtil() {}
 
