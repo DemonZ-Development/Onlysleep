@@ -1,7 +1,6 @@
 package com.demonzdevelopment.onlysleep.util;
 
 import com.demonzdevelopment.onlysleep.Onlysleep;
-import org.bukkit.plugin.PluginDescriptionFile;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,15 +16,11 @@ class UpdateCheckerTest {
     @Mock
     private Onlysleep plugin;
 
-    @Mock
-    private PluginDescriptionFile description;
-
     private UpdateChecker updateChecker;
 
     @BeforeEach
     void setUp() {
-        lenient().when(plugin.getDescription()).thenReturn(description);
-        lenient().when(description.getVersion()).thenReturn("1.0.0");
+        lenient().when(plugin.version()).thenReturn("1.0.0");
         updateChecker = new UpdateChecker(plugin);
     }
 
