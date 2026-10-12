@@ -3,6 +3,7 @@ package com.demonzdevelopment.onlysleep.fabric;
 import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionLevel;
 
 public class PermissionHandler {
 
@@ -17,23 +18,23 @@ public class PermissionHandler {
     }
 
     public boolean canReload(CommandSourceStack source) {
-        return Permissions.check(source, "onlysleep.reload", 2);
+        return Permissions.check(source, "onlysleep.reload", PermissionLevel.byId(2));
     }
 
     public boolean canViewInfo(CommandSourceStack source) {
-        return Permissions.check(source, "onlysleep.info", 2);
+        return Permissions.check(source, "onlysleep.info", PermissionLevel.byId(2));
     }
 
     public boolean canViewStatus(CommandSourceStack source) {
-        return Permissions.check(source, "onlysleep.status", 2);
+        return Permissions.check(source, "onlysleep.status", PermissionLevel.byId(2));
     }
 
     public boolean canCheckUpdates(CommandSourceStack source) {
-        return Permissions.check(source, "onlysleep.update", 2);
+        return Permissions.check(source, "onlysleep.update", PermissionLevel.byId(2));
     }
 
     public boolean shouldNotifyUpdates(ServerPlayer player) {
-        return Permissions.check(player, "onlysleep.update", 2);
+        return Permissions.check(player, "onlysleep.update", PermissionLevel.byId(2));
     }
 
     public boolean isHalloweenRecipient(ServerPlayer player) {
@@ -42,18 +43,18 @@ public class PermissionHandler {
     }
 
     public boolean canConfig(CommandSourceStack source) {
-        return Permissions.check(source, "onlysleep.config", 2) || Permissions.check(source, "onlysleep.reload", 2) || Permissions.check(source, "onlysleep.admin", 2);
+        return Permissions.check(source, "onlysleep.config", PermissionLevel.byId(2)) || Permissions.check(source, "onlysleep.reload", PermissionLevel.byId(2)) || Permissions.check(source, "onlysleep.admin", PermissionLevel.byId(2));
     }
 
     public boolean canDump(CommandSourceStack source) {
-        return Permissions.check(source, "onlysleep.dump", 2) || Permissions.check(source, "onlysleep.admin", 2) || canConfig(source);
+        return Permissions.check(source, "onlysleep.dump", PermissionLevel.byId(2)) || Permissions.check(source, "onlysleep.admin", PermissionLevel.byId(2)) || canConfig(source);
     }
 
     public boolean canManageWorld(CommandSourceStack source) {
-        return Permissions.check(source, "onlysleep.world", 2) || canConfig(source);
+        return Permissions.check(source, "onlysleep.world", PermissionLevel.byId(2)) || canConfig(source);
     }
 
     public boolean canManageGamemode(CommandSourceStack source) {
-        return Permissions.check(source, "onlysleep.gamemode", 2) || canConfig(source);
+        return Permissions.check(source, "onlysleep.gamemode", PermissionLevel.byId(2)) || canConfig(source);
     }
 }
