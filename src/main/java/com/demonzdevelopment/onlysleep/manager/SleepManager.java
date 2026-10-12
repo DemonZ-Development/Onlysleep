@@ -6,20 +6,24 @@ import com.demonzdevelopment.onlysleep.util.AfkTracker;
 import com.demonzdevelopment.onlysleep.util.OfflinePlayerTracker;
 import com.demonzdevelopment.onlysleep.util.SchedulerAdapter;
 import com.demonzdevelopment.onlysleep.util.SchedulerAdapter.ScheduledTask;
-import net.md_5.bungee.api.ChatMessageType;
-import net.md_5.bungee.api.chat.TextComponent;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.GameRule;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.boss.BossBar;
 import org.bukkit.entity.Player;
 
+import java.time.Duration;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -27,12 +31,33 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class SleepManager {
 
+    private static final LegacyComponentSerializer LEGACY =
+        LegacyComponentSerializer.legacySection();
+    private static final LegacyComponentSerializer LEGACY_AMPERSAND =
+        LegacyComponentSerializer.legacyAmpersand();
+
     public static final long NIGHT_START_TICK = 12542;
 
     public static final long NIGHT_END_TICK = 23458;
 
     public static boolean isNight(long time) {
         return time >= NIGHT_START_TICK && time <= NIGHT_END_TICK;
+    }
+
+    private static String displayNameOf(Player player) {
+        return LEGACY.serialize(player.displayName());
+    }
+
+    private static Sound resolveSound(String soundName) {
+        if (soundName == null || soundName.isEmpty()) return null;
+        NamespacedKey key = NamespacedKey.fromString(soundName.toLowerCase(Locale.ROOT));
+        Sound sound = key == null ? null : Registry.SOUNDS.get(key);
+        if (sound != null) return sound;
+        try {
+            return (Sound) Sound.class.getField(soundName).get(null);
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            return null;
+        }
     }
 
     private final Onlysleep plugin;
@@ -176,7 +201,7 @@ public class SleepManager {
         } catch (Exception ignored) {}
 
         Map<String, String> placeholders = new HashMap<>();
-        placeholders.put("player", player.getDisplayName());
+        placeholders.put("player", displayNameOf(player));
         placeholders.put("count", String.valueOf(getSleepingCount(world)));
         placeholders.put("required", String.valueOf(getRequiredSleepingCount(world)));
 
@@ -231,7 +256,7 @@ public class SleepManager {
                 int current = getSleepingCount(world);
                 if (current < required) {
                     Map<String, String> placeholders = new HashMap<>();
-                    placeholders.put("player", player.getDisplayName());
+                    placeholders.put("player", displayNameOf(player));
                     String message = configManager.getMessage("sleep.cancelled", placeholders);
                     for (Player p : world.getPlayers()) {
                         p.sendMessage(message);
@@ -253,7 +278,7 @@ public class SleepManager {
             if (current < required) {
 
                 Map<String, String> placeholders = new HashMap<>();
-                placeholders.put("player", player.getDisplayName());
+                placeholders.put("player", displayNameOf(player));
                 String message = configManager.getMessage("sleep.cancelled", placeholders);
                 for (Player p : world.getPlayers()) {
                     p.sendMessage(message);
@@ -577,7 +602,7 @@ public class SleepManager {
                 if (isPlayerSleeping(player)) {
                     if (configManager.isShowActionBar()) {
                         try {
-                            player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(actionMsg));
+                            player.sendActionBar(LEGACY.deserialize(actionMsg));
                         } catch (NoSuchMethodError | NoClassDefFoundError e) {
 
                             player.sendMessage(actionMsg);
@@ -588,15 +613,14 @@ public class SleepManager {
         }
     }
 
-    @SuppressWarnings("removal")
     private void playSound(World world, String soundName, float volume, float pitch) {
-        try {
-            Sound sound = Sound.valueOf(soundName);
-            for (Player player : world.getPlayers()) {
-                player.playSound(player.getLocation(), sound, volume, pitch);
-            }
-        } catch (IllegalArgumentException e) {
+        Sound sound = resolveSound(soundName);
+        if (sound == null) {
             plugin.getLogger().warning("Invalid sound: " + soundName);
+            return;
+        }
+        for (Player player : world.getPlayers()) {
+            player.playSound(player.getLocation(), sound, volume, pitch);
         }
     }
 
@@ -606,14 +630,17 @@ public class SleepManager {
     }
 
     private void showSkipTitle(World world, String playerName) {
-        String title = ChatColor.translateAlternateColorCodes('&',
+        Component title = LEGACY_AMPERSAND.deserialize(
             configManager.getTitleMessage().replace("%player%", playerName));
-        String subtitle = ChatColor.translateAlternateColorCodes('&',
+        Component subtitle = LEGACY_AMPERSAND.deserialize(
             configManager.getSubtitleMessage().replace("%player%", playerName));
+        Title.Times times = Title.Times.times(
+            Duration.ofMillis(configManager.getTitleFadeIn() * 50L),
+            Duration.ofMillis(configManager.getTitleStay() * 50L),
+            Duration.ofMillis(configManager.getTitleFadeOut() * 50L));
 
         for (Player player : world.getPlayers()) {
-            player.sendTitle(title, subtitle, configManager.getTitleFadeIn(),
-                configManager.getTitleStay(), configManager.getTitleFadeOut());
+            player.showTitle(Title.title(title, subtitle, times));
         }
     }
 
@@ -626,10 +653,7 @@ public class SleepManager {
         Set<UUID> players = sleepingPlayers.get(world);
         if (players != null && !players.isEmpty()) {
             Player p = Bukkit.getPlayer(players.iterator().next());
-            if (p != null) {
-                if (p.getDisplayName() != null) return p.getDisplayName();
-                if (p.getName() != null) return p.getName();
-            }
+            if (p != null) return displayNameOf(p);
         }
         return "Unknown";
     }
