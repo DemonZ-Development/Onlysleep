@@ -5,6 +5,7 @@ import com.demonzdevelopment.onlysleep.manager.SleepManager;
 import com.demonzdevelopment.onlysleep.util.AfkTracker;
 import com.demonzdevelopment.onlysleep.util.OfflinePlayerTracker;
 import com.demonzdevelopment.onlysleep.util.PlatformAdapter;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Server;
 import org.bukkit.World;
@@ -79,7 +80,7 @@ class OnlysleepIntegrationTest {
         player = mock(Player.class);
         lenient().when(player.getUniqueId()).thenReturn(playerUuid);
         lenient().when(player.getWorld()).thenReturn(world);
-        lenient().when(player.getDisplayName()).thenReturn("TestPlayer");
+        lenient().when(player.displayName()).thenReturn(Component.text("TestPlayer"));
         lenient().when(player.getName()).thenReturn("TestPlayer");
         lenient().when(player.isOnline()).thenReturn(true);
         lenient().when(player.isSleeping()).thenReturn(true);
@@ -213,10 +214,12 @@ class OnlysleepIntegrationTest {
         lenient().when(p1.getWorld()).thenReturn(world);
         lenient().when(p1.isOnline()).thenReturn(true);
         lenient().when(p1.isSleeping()).thenReturn(true);
+        lenient().when(p1.displayName()).thenReturn(Component.text("P1"));
         lenient().when(p2.getUniqueId()).thenReturn(u2);
         lenient().when(p2.getWorld()).thenReturn(world2);
         lenient().when(p2.isOnline()).thenReturn(true);
         lenient().when(p2.isSleeping()).thenReturn(true);
+        lenient().when(p2.displayName()).thenReturn(Component.text("P2"));
 
         try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
             bukkit.when(() -> Bukkit.getPlayer(u1)).thenReturn(p1);
