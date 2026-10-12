@@ -479,7 +479,6 @@ public class SleepManager {
             return null;
         }
 
-        final int totalSteps = NightMath.gradualSteps(totalDistance, speed);
         final long[] covered = {0};
 
         final TaskScheduler.Task[] taskHolder = new TaskScheduler.Task[1];
