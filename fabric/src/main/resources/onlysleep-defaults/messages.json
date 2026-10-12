@@ -43,7 +43,7 @@
   "update": {
     "checking": "&eChecking for updates...",
     "available": "&eA new version is available: &b%new% &e(Current: &7%current%&e)",
-    "available-links": "&8» &7Download: &bhttps://modrinth.com/mod/onlysleep",
+    "available-links": "&8» &7Download: &bhttps://modrinth.com/mod/onlysleep &8| &bhttps://demonz.org/projects/onlysleep",
     "current": "&aYou are running the latest version.",
     "check-fail": "&cFailed to check for updates."
   },
