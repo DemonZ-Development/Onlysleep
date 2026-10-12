@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -26,14 +27,13 @@ public class SleepPlaceholderExpansion extends PlaceholderExpansion {
 
     @Override
     public @NotNull String getAuthor() {
-        String author = plugin.getDescription().getAuthors().isEmpty()
-            ? "Demonz Development" : plugin.getDescription().getAuthors().get(0);
-        return author;
+        List<String> authors = plugin.authors();
+        return authors.isEmpty() ? "Demonz Development" : authors.get(0);
     }
 
     @Override
     public @NotNull String getVersion() {
-        return plugin.getDescription().getVersion();
+        return plugin.version();
     }
 
     @Override
@@ -53,7 +53,7 @@ public class SleepPlaceholderExpansion extends PlaceholderExpansion {
 
         switch (paramsLower) {
             case "version":
-                return plugin.getDescription().getVersion();
+                return plugin.version();
             case "platform":
                 return plugin.getPlatform().getDisplayName();
             case "percentage":
