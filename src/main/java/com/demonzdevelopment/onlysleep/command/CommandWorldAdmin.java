@@ -45,7 +45,7 @@ final class CommandWorldAdmin {
     }
 
     void handleWorld(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("onlysleep.world") && !CommandConfigEditor.hasConfigPermission(sender)) {
+        if (!sender.hasPermission("onlysleep.world") && !ConfigKeys.hasConfigPermission(sender)) {
             sender.sendMessage(configManager.getMessage("command.no-permission"));
             return;
         }
@@ -89,7 +89,7 @@ final class CommandWorldAdmin {
     }
 
     void handleGamemode(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("onlysleep.gamemode") && !CommandConfigEditor.hasConfigPermission(sender)) {
+        if (!sender.hasPermission("onlysleep.gamemode") && !ConfigKeys.hasConfigPermission(sender)) {
             sender.sendMessage(configManager.getMessage("command.no-permission"));
             return;
         }

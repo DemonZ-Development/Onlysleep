@@ -32,7 +32,7 @@ final class CommandDump {
     }
 
     void handleDump(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("onlysleep.dump") && !sender.hasPermission("onlysleep.admin") && !CommandConfigEditor.hasConfigPermission(sender)) {
+        if (!sender.hasPermission("onlysleep.dump") && !sender.hasPermission("onlysleep.admin") && !ConfigKeys.hasConfigPermission(sender)) {
             sender.sendMessage(configManager.getMessage("command.no-permission"));
             return;
         }
