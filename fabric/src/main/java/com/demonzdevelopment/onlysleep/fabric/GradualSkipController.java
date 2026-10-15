@@ -8,13 +8,13 @@ import net.minecraft.server.level.ServerLevel;
 final class GradualSkipController {
 
     private final TaskScheduler scheduler;
-    private final SleepManager manager;
+    private final SkipCoordinator coordinator;
     private final SleepEffects effects;
     private final LevelTime time;
 
-    GradualSkipController(TaskScheduler scheduler, SleepManager manager, SleepEffects effects, LevelTime time) {
+    GradualSkipController(TaskScheduler scheduler, SkipCoordinator coordinator, SleepEffects effects, LevelTime time) {
         this.scheduler = scheduler;
-        this.manager = manager;
+        this.coordinator = coordinator;
         this.effects = effects;
         this.time = time;
     }
@@ -24,7 +24,7 @@ final class GradualSkipController {
         final long totalDistance = NightMath.distanceTo(startTime, targetTime);
 
         if (totalDistance <= 0) {
-            manager.finishSkipInstant(level, targetTime);
+            coordinator.finishSkipInstant(level, targetTime);
             if (onComplete != null) onComplete.run();
             return null;
         }
@@ -38,14 +38,14 @@ final class GradualSkipController {
             long remaining = NightMath.distanceTo(now, targetTime);
 
             if (covered[0] >= totalDistance) {
-                manager.finishSkipInstant(level, targetTime);
+                coordinator.finishSkipInstant(level, targetTime);
                 if (taskHolder[0] != null) taskHolder[0].cancel();
                 if (onComplete != null) onComplete.run();
                 return;
             }
-            if (manager.getSleepingCount(level) < manager.getRequiredSleepingCount(level)
-                    && !manager.isSkipCompleting(level, targetTime)) {
-                manager.cancelSkip(level);
+            if (coordinator.getSleepingCount(level) < coordinator.getRequiredSleepingCount(level)
+                    && !coordinator.isSkipCompleting(level, targetTime)) {
+                coordinator.cancelSkip(level);
                 if (taskHolder[0] != null) taskHolder[0].cancel();
                 return;
             }
@@ -54,7 +54,7 @@ final class GradualSkipController {
             time.setDayTime(level, (now + step) % LevelTime.DAY_LENGTH);
             covered[0] += step;
 
-            manager.updateSleepStatus(level);
+            coordinator.updateSleepStatus(level);
 
             if (totalDistance > 0) {
                 effects.setBossBarProgress(level, (double) covered[0] / totalDistance);

@@ -11,13 +11,13 @@ import java.util.concurrent.ConcurrentHashMap;
 final class GradualSkipController {
 
     private final Onlysleep plugin;
-    private final SleepManager manager;
+    private final SkipCoordinator coordinator;
     private final SleepEffects effects;
     private final Map<World, Integer> totalStepsByWorld = new ConcurrentHashMap<>();
 
-    GradualSkipController(Onlysleep plugin, SleepManager manager, SleepEffects effects) {
+    GradualSkipController(Onlysleep plugin, SkipCoordinator coordinator, SleepEffects effects) {
         this.plugin = plugin;
-        this.manager = manager;
+        this.coordinator = coordinator;
         this.effects = effects;
     }
 
@@ -66,10 +66,10 @@ final class GradualSkipController {
                 }
                 return;
             }
-            if (manager.getSleepingCount(world) < manager.getRequiredSleepingCount(world)
-                    && !manager.isSkipCompleting(world, targetTime)) {
+            if (coordinator.getSleepingCount(world) < coordinator.getRequiredSleepingCount(world)
+                    && !coordinator.isSkipCompleting(world, targetTime)) {
                 totalStepsByWorld.remove(world);
-                manager.cancelSkip(world);
+                coordinator.cancelSkip(world);
                 if (taskHolder[0] != null) taskHolder[0].cancel();
                 return;
             }
@@ -78,7 +78,7 @@ final class GradualSkipController {
             world.setTime((now + step) % 24000);
             covered[0] += step;
 
-            manager.updateSleepStatus(world);
+            coordinator.updateSleepStatus(world);
 
             if (totalDistance > 0) {
                 effects.setBossBarProgress(world, (double) covered[0] / totalDistance);

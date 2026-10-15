@@ -32,9 +32,13 @@ class ConfigManagerTest {
     }
 
     private void setField(String name, Object value) throws Exception {
-        Field field = ConfigManager.class.getDeclaredField(name);
+        Field settingsField = ConfigManager.class.getDeclaredField("settings");
+        settingsField.setAccessible(true);
+        Object settings = settingsField.get(configManager);
+
+        Field field = settings.getClass().getDeclaredField(name);
         field.setAccessible(true);
-        field.set(configManager, value);
+        field.set(settings, value);
     }
 
     private int countSymbols(String bar, String symbol) {

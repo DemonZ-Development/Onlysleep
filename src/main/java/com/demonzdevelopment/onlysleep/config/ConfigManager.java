@@ -2,11 +2,9 @@ package com.demonzdevelopment.onlysleep.config;
 
 import com.demonzdevelopment.onlysleep.Onlysleep;
 import org.bukkit.ChatColor;
-import org.bukkit.Sound;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
 import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.util.HashMap;
@@ -17,67 +15,9 @@ import java.util.Map;
 public class ConfigManager {
 
     private final Onlysleep plugin;
+    private final Messages messages = new Messages();
+    private final SleepSettings settings = new SleepSettings();
     private FileConfiguration config;
-    private FileConfiguration messages;
-
-    private int sleepPercentage;
-    private int skipDelayTicks;
-    private int morningTime;
-    private boolean resetTime;
-    private boolean perWorldSleep;
-    private boolean requireAllPlayersOnline;
-
-    private boolean clearWeather;
-    private boolean resetWeather;
-    private boolean clearThunder;
-    private boolean resetThunder;
-
-    private boolean countAfkAsSleeping;
-    private boolean excludeAfkFromTotal;
-    private boolean countSpectators;
-    private boolean countFlying;
-    private boolean ignoreCreativeMode;
-
-    private boolean useEssentialsAfk;
-    private boolean useCmiAfk;
-    private int afkTimeSeconds;
-
-    private boolean showProgressBar;
-    private String progressBarSymbol;
-    private int progressBarLength;
-    private boolean showBossBar;
-    private BarColor bossBarColor;
-    private BarStyle bossBarStyle;
-    private boolean showTitle;
-    private String titleMessage;
-    private String subtitleMessage;
-    private int titleFadeIn;
-    private int titleStay;
-    private int titleFadeOut;
-    private boolean showActionBar;
-
-    private boolean playSounds;
-    private String skipSound;
-    private float skipSoundVolume;
-    private float skipSoundPitch;
-    private String nightSound;
-    private float nightSoundVolume;
-    private float nightSoundPitch;
-    private String stormSound;
-    private float stormSoundVolume;
-    private float stormSoundPitch;
-
-    private String skipType;
-    private int gradualSkipSpeedTicks;
-    private boolean resetWeatherCycle;
-
-    private boolean manageGamerule;
-
-    private boolean checkForUpdates;
-
-    private List<String> disabledWorlds;
-
-    private List<String> disabledGameModes;
 
     public ConfigManager(Onlysleep plugin) {
         this.plugin = plugin;
@@ -92,90 +32,12 @@ public class ConfigManager {
 
         File messagesFile = new File(plugin.getDataFolder(), "messages.yml");
         ConfigUpdater.update(plugin, "messages.yml", messagesFile);
-        loadMessages();
-        loadSettings();
+        messages.load(messagesFile);
+        settings.load(config);
     }
 
     public void reload() {
         loadConfigs();
-    }
-
-    private void loadMessages() {
-        File messagesFile = new File(plugin.getDataFolder(), "messages.yml");
-        this.messages = YamlConfiguration.loadConfiguration(messagesFile);
-    }
-
-    private void loadSettings() {
-
-        this.sleepPercentage = config.getInt("sleep-percentage", 0);
-        this.skipDelayTicks = config.getInt("skip-delay-ticks", 60);
-        this.morningTime = config.getInt("morning-time", 1000);
-        this.resetTime = config.getBoolean("reset-time", true);
-        this.perWorldSleep = config.getBoolean("per-world-sleep", true);
-        this.requireAllPlayersOnline = config.getBoolean("require-all-players-online", false);
-
-        this.clearWeather = config.getBoolean("clear-weather", true);
-        this.resetWeather = config.getBoolean("reset-weather", true);
-        this.clearThunder = config.getBoolean("clear-thunder", true);
-        this.resetThunder = config.getBoolean("reset-thunder", true);
-
-        this.countAfkAsSleeping = config.getBoolean("count-afk-as-sleeping", false);
-        this.excludeAfkFromTotal = config.getBoolean("exclude-afk-from-total", true);
-        this.countSpectators = config.getBoolean("count-spectators", false);
-        this.countFlying = config.getBoolean("count-flying", true);
-        this.ignoreCreativeMode = config.getBoolean("ignore-creative-mode", false);
-
-        this.useEssentialsAfk = config.getBoolean("afk-detection.use-essentials", true);
-        this.useCmiAfk = config.getBoolean("afk-detection.use-cmi", true);
-        this.afkTimeSeconds = config.getInt("afk-detection.time-seconds", 300);
-
-        this.showProgressBar = config.getBoolean("ui.progress-bar.enabled", true);
-        this.progressBarSymbol = config.getString("ui.progress-bar.symbol", "■");
-        this.progressBarLength = config.getInt("ui.progress-bar.length", 20);
-
-        this.showBossBar = config.getBoolean("ui.boss-bar.enabled", true);
-        try {
-            this.bossBarColor = BarColor.valueOf(config.getString("ui.boss-bar.color", "BLUE").toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException e) {
-            this.bossBarColor = BarColor.BLUE;
-        }
-        try {
-            this.bossBarStyle = BarStyle.valueOf(config.getString("ui.boss-bar.style", "SOLID").toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException e) {
-            this.bossBarStyle = BarStyle.SOLID;
-        }
-
-        this.showTitle = config.getBoolean("ui.title.enabled", false);
-        this.titleMessage = config.getString("ui.title.title", "&bGood Morning!");
-        this.subtitleMessage = config.getString("ui.title.subtitle", "&fNight skipped by &b%player%");
-        this.titleFadeIn = config.getInt("ui.title.fade-in", 10);
-        this.titleStay = config.getInt("ui.title.stay", 70);
-        this.titleFadeOut = config.getInt("ui.title.fade-out", 20);
-
-        this.showActionBar = config.getBoolean("ui.action-bar.enabled", true);
-
-        this.playSounds = config.getBoolean("sounds.enabled", true);
-        this.skipSound = config.getString("sounds.skip-sound", "ENTITY_PLAYER_LEVELUP");
-        this.skipSoundVolume = (float) config.getDouble("sounds.skip-sound-volume", 1.0);
-        this.skipSoundPitch = (float) config.getDouble("sounds.skip-sound-pitch", 1.0);
-        this.nightSound = config.getString("sounds.night-sound", "ENTITY_PLAYER_LEVELUP");
-        this.nightSoundVolume = (float) config.getDouble("sounds.night-sound-volume", 0.5);
-        this.nightSoundPitch = (float) config.getDouble("sounds.night-sound-pitch", 1.0);
-        this.stormSound = config.getString("sounds.storm-sound", "ENTITY_LIGHTNING_BOLT_THUNDER");
-        this.stormSoundVolume = (float) config.getDouble("sounds.storm-sound-volume", 1.0);
-        this.stormSoundPitch = (float) config.getDouble("sounds.storm-sound-pitch", 1.0);
-
-        this.skipType = config.getString("skip-type", "instant");
-        this.gradualSkipSpeedTicks = config.getInt("gradual-skip-speed-ticks", 30);
-        this.resetWeatherCycle = config.getBoolean("reset-weather-cycle", true);
-
-        this.manageGamerule = config.getBoolean("manage-gamerule", true);
-
-        this.checkForUpdates = config.getBoolean("check-for-updates", true);
-
-        this.disabledWorlds = config.getStringList("disabled-worlds");
-
-        this.disabledGameModes = config.getStringList("disabled-gamemodes");
     }
 
     public String getMessage(String path) {
@@ -183,117 +45,96 @@ public class ConfigManager {
     }
 
     public String getMessage(String path, Map<String, String> placeholders) {
-        String message = messages.getString(path);
-        if (message == null || message.isEmpty()) {
-            return ChatColor.RED + "Message not found: " + path;
-        }
-
-        String prefix = ChatColor.translateAlternateColorCodes('&',
-            messages.getString("prefix", "&8[&bOnlysleep&8] &r"));
-        String result = prefix + ChatColor.translateAlternateColorCodes('&', message);
-
-        for (Map.Entry<String, String> entry : placeholders.entrySet()) {
-            result = result.replace("%" + entry.getKey() + "%", entry.getValue());
-        }
-
-        return result;
+        return messages.getMessage(path, placeholders);
     }
 
     public String getRawMessage(String path) {
-        String message = messages.getString(path);
-        if (message == null) return "";
-        return ChatColor.translateAlternateColorCodes('&', message);
+        return messages.getRawMessage(path);
     }
 
     public String getRawMessage(String path, Map<String, String> placeholders) {
-        String message = messages.getString(path);
-        if (message == null) return "";
-        String result = ChatColor.translateAlternateColorCodes('&', message);
-        for (Map.Entry<String, String> entry : placeholders.entrySet()) {
-            result = result.replace("%" + entry.getKey() + "%", entry.getValue());
-        }
-        return result;
+        return messages.getRawMessage(path, placeholders);
     }
 
     public String buildProgressBar(double current, double max) {
         if (max <= 0) return "";
-        int completed = (int) Math.round((current / max) * progressBarLength);
+        int completed = (int) Math.round((current / max) * settings.progressBarLength);
 
-        if (completed > progressBarLength) completed = progressBarLength;
-        int remaining = progressBarLength - completed;
+        if (completed > settings.progressBarLength) completed = settings.progressBarLength;
+        int remaining = settings.progressBarLength - completed;
 
         StringBuilder bar = new StringBuilder();
         bar.append("&a");
-        for (int i = 0; i < completed; i++) bar.append(progressBarSymbol);
+        for (int i = 0; i < completed; i++) bar.append(settings.progressBarSymbol);
         if (remaining > 0) {
             bar.append("&7");
-            for (int i = 0; i < remaining; i++) bar.append(progressBarSymbol);
+            for (int i = 0; i < remaining; i++) bar.append(settings.progressBarSymbol);
         }
 
         return ChatColor.translateAlternateColorCodes('&', bar.toString());
     }
 
     public boolean isWorldEnabled(String worldName) {
-        return !disabledWorlds.contains(worldName);
+        return !settings.disabledWorlds.contains(worldName);
     }
 
-    public int getSleepPercentage() { return sleepPercentage; }
-    public int getSkipDelayTicks() { return skipDelayTicks; }
-    public int getMorningTime() { return morningTime; }
-    public boolean isResetTime() { return resetTime; }
-    public boolean isPerWorldSleep() { return perWorldSleep; }
-    public boolean isRequireAllPlayersOnline() { return requireAllPlayersOnline; }
+    public int getSleepPercentage() { return settings.sleepPercentage; }
+    public int getSkipDelayTicks() { return settings.skipDelayTicks; }
+    public int getMorningTime() { return settings.morningTime; }
+    public boolean isResetTime() { return settings.resetTime; }
+    public boolean isPerWorldSleep() { return settings.perWorldSleep; }
+    public boolean isRequireAllPlayersOnline() { return settings.requireAllPlayersOnline; }
 
-    public boolean isClearWeather() { return clearWeather; }
-    public boolean isResetWeather() { return resetWeather; }
-    public boolean isClearThunder() { return clearThunder; }
-    public boolean isResetThunder() { return resetThunder; }
+    public boolean isClearWeather() { return settings.clearWeather; }
+    public boolean isResetWeather() { return settings.resetWeather; }
+    public boolean isClearThunder() { return settings.clearThunder; }
+    public boolean isResetThunder() { return settings.resetThunder; }
 
-    public boolean isCountAfkAsSleeping() { return countAfkAsSleeping; }
-    public boolean isExcludeAfkFromTotal() { return excludeAfkFromTotal; }
-    public boolean isCountSpectators() { return countSpectators; }
-    public boolean isCountFlying() { return countFlying; }
-    public boolean isIgnoreCreativeMode() { return ignoreCreativeMode; }
+    public boolean isCountAfkAsSleeping() { return settings.countAfkAsSleeping; }
+    public boolean isExcludeAfkFromTotal() { return settings.excludeAfkFromTotal; }
+    public boolean isCountSpectators() { return settings.countSpectators; }
+    public boolean isCountFlying() { return settings.countFlying; }
+    public boolean isIgnoreCreativeMode() { return settings.ignoreCreativeMode; }
 
-    public boolean isUseEssentialsAfk() { return useEssentialsAfk; }
-    public boolean isUseCmiAfk() { return useCmiAfk; }
-    public int getAfkTimeSeconds() { return afkTimeSeconds; }
+    public boolean isUseEssentialsAfk() { return settings.useEssentialsAfk; }
+    public boolean isUseCmiAfk() { return settings.useCmiAfk; }
+    public int getAfkTimeSeconds() { return settings.afkTimeSeconds; }
 
-    public boolean isShowProgressBar() { return showProgressBar; }
-    public int getProgressBarLength() { return progressBarLength; }
-    public boolean isShowBossBar() { return showBossBar; }
-    public BarColor getBossBarColor() { return bossBarColor; }
-    public BarStyle getBossBarStyle() { return bossBarStyle; }
-    public boolean isShowTitle() { return showTitle; }
-    public String getTitleMessage() { return titleMessage; }
-    public String getSubtitleMessage() { return subtitleMessage; }
-    public int getTitleFadeIn() { return titleFadeIn; }
-    public int getTitleStay() { return titleStay; }
-    public int getTitleFadeOut() { return titleFadeOut; }
-    public boolean isShowActionBar() { return showActionBar; }
+    public boolean isShowProgressBar() { return settings.showProgressBar; }
+    public int getProgressBarLength() { return settings.progressBarLength; }
+    public boolean isShowBossBar() { return settings.showBossBar; }
+    public BarColor getBossBarColor() { return settings.bossBarColor; }
+    public BarStyle getBossBarStyle() { return settings.bossBarStyle; }
+    public boolean isShowTitle() { return settings.showTitle; }
+    public String getTitleMessage() { return settings.titleMessage; }
+    public String getSubtitleMessage() { return settings.subtitleMessage; }
+    public int getTitleFadeIn() { return settings.titleFadeIn; }
+    public int getTitleStay() { return settings.titleStay; }
+    public int getTitleFadeOut() { return settings.titleFadeOut; }
+    public boolean isShowActionBar() { return settings.showActionBar; }
 
-    public boolean isPlaySounds() { return playSounds; }
-    public String getSkipSound() { return skipSound; }
-    public float getSkipSoundVolume() { return skipSoundVolume; }
-    public float getSkipSoundPitch() { return skipSoundPitch; }
-    public String getNightSound() { return nightSound; }
-    public float getNightSoundVolume() { return nightSoundVolume; }
-    public float getNightSoundPitch() { return nightSoundPitch; }
-    public String getStormSound() { return stormSound; }
-    public float getStormSoundVolume() { return stormSoundVolume; }
-    public float getStormSoundPitch() { return stormSoundPitch; }
+    public boolean isPlaySounds() { return settings.playSounds; }
+    public String getSkipSound() { return settings.skipSound; }
+    public float getSkipSoundVolume() { return settings.skipSoundVolume; }
+    public float getSkipSoundPitch() { return settings.skipSoundPitch; }
+    public String getNightSound() { return settings.nightSound; }
+    public float getNightSoundVolume() { return settings.nightSoundVolume; }
+    public float getNightSoundPitch() { return settings.nightSoundPitch; }
+    public String getStormSound() { return settings.stormSound; }
+    public float getStormSoundVolume() { return settings.stormSoundVolume; }
+    public float getStormSoundPitch() { return settings.stormSoundPitch; }
 
-    public String getSkipType() { return skipType; }
-    public int getGradualSkipSpeedTicks() { return gradualSkipSpeedTicks; }
-    public boolean isResetWeatherCycle() { return resetWeatherCycle; }
+    public String getSkipType() { return settings.skipType; }
+    public int getGradualSkipSpeedTicks() { return settings.gradualSkipSpeedTicks; }
+    public boolean isResetWeatherCycle() { return settings.resetWeatherCycle; }
 
-    public boolean isManageGamerule() { return manageGamerule; }
-    public boolean isCheckForUpdates() { return checkForUpdates; }
+    public boolean isManageGamerule() { return settings.manageGamerule; }
+    public boolean isCheckForUpdates() { return settings.checkForUpdates; }
 
-    public List<String> getDisabledGameModes() { return disabledGameModes; }
+    public List<String> getDisabledGameModes() { return settings.disabledGameModes; }
 
     public boolean isGameModeDisabled(String gameMode) {
-        return disabledGameModes.contains(gameMode.toUpperCase(Locale.ROOT));
+        return settings.disabledGameModes.contains(gameMode.toUpperCase(Locale.ROOT));
     }
 
     public void setValue(String path, Object value) {
@@ -313,7 +154,7 @@ public class ConfigManager {
         }
         plugin.reloadConfig();
         this.config = plugin.getConfig();
-        loadSettings();
+        settings.load(config);
     }
 
     public String getValueAsString(String path) {
@@ -352,5 +193,5 @@ public class ConfigManager {
     public void setManageGamerule(boolean value) { setValue("manage-gamerule", value); }
 
     public FileConfiguration getConfig() { return config; }
-    public FileConfiguration getMessages() { return messages; }
+    public FileConfiguration getMessages() { return messages.raw(); }
 }

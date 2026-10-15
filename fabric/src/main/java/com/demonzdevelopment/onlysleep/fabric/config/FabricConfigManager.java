@@ -1,18 +1,13 @@
 package com.demonzdevelopment.onlysleep.fabric.config;
 
-import com.demonzdevelopment.onlysleep.fabric.util.LegacyText;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import net.minecraft.network.chat.MutableComponent;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -22,11 +17,9 @@ import java.util.Map;
 
 public class FabricConfigManager {
 
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-
     private final Path configDir;
+    private final Messages messages = new Messages();
     private JsonObject config = new JsonObject();
-    private JsonObject messages = new JsonObject();
 
     public FabricConfigManager(Path configDir) {
         this.configDir = configDir;
@@ -39,74 +32,12 @@ public class FabricConfigManager {
             throw new IllegalStateException("Unable to create config directory " + configDir, e);
         }
 
-        this.config = loadWithDefaults("config.json");
-        this.messages = loadWithDefaults("messages.json");
+        this.config = ConfigFiles.loadWithDefaults(configDir, "config.json");
+        messages.load(ConfigFiles.loadWithDefaults(configDir, "messages.json"));
     }
 
     public void reload() {
         load();
-    }
-
-    private JsonObject loadWithDefaults(String fileName) {
-        JsonObject defaults;
-        String resource = "/onlysleep-defaults/" + fileName;
-        try (InputStream in = FabricConfigManager.class.getResourceAsStream(resource)) {
-            if (in == null) {
-                throw new IllegalStateException("Missing bundled default resource " + resource);
-            }
-            try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
-                defaults = GSON.fromJson(reader, JsonObject.class);
-            }
-        } catch (IOException e) {
-            throw new IllegalStateException("Failed to read bundled default resource " + resource, e);
-        }
-
-        Path target = configDir.resolve(fileName);
-        JsonObject user = new JsonObject();
-        if (Files.exists(target)) {
-            try (Reader reader = Files.newBufferedReader(target, StandardCharsets.UTF_8)) {
-                JsonElement parsed = GSON.fromJson(reader, JsonElement.class);
-                if (parsed != null && parsed.isJsonObject()) {
-                    user = parsed.getAsJsonObject();
-                }
-            } catch (Exception e) {
-                user = new JsonObject();
-            }
-        }
-
-        JsonObject merged = merge(defaults, user);
-
-        try (Writer writer = Files.newBufferedWriter(target, StandardCharsets.UTF_8)) {
-            GSON.toJson(merged, writer);
-        } catch (IOException ignored) {
-        }
-
-        return merged;
-    }
-
-    private static JsonObject merge(JsonObject defaults, JsonObject user) {
-        JsonObject out = defaults.deepCopy();
-        for (Map.Entry<String, JsonElement> entry : user.entrySet()) {
-            JsonElement replacement = entry.getValue();
-            JsonElement current = out.get(entry.getKey());
-            if (replacement != null && replacement.isJsonObject()
-                    && current != null && current.isJsonObject()) {
-                out.add(entry.getKey(), merge(current.getAsJsonObject(), replacement.getAsJsonObject()));
-            } else if (replacement != null) {
-                out.add(entry.getKey(), replacement.deepCopy());
-            }
-        }
-        return out;
-    }
-
-    private JsonElement get(String path) {
-        String[] parts = path.split("\\.");
-        JsonElement current = messages;
-        for (String part : parts) {
-            if (current == null || !current.isJsonObject()) return null;
-            current = current.getAsJsonObject().get(part);
-        }
-        return current;
     }
 
     public MutableComponent getMessage(String path) {
@@ -114,56 +45,17 @@ public class FabricConfigManager {
     }
 
     public MutableComponent getMessage(String path, Map<String, String> placeholders) {
-        JsonElement element = get(path);
-        String raw = element != null && element.isJsonPrimitive() ? element.getAsString() : "";
-        if (raw.isEmpty()) {
-            return LegacyText.of("\u00a7cMessage not found: " + path);
-        }
-
-        String prefix = "\u00a78[\u00a7bOnlysleep\u00a78] \u00a7r";
-        JsonElement prefixEl = get("prefix");
-        if (prefixEl != null && prefixEl.isJsonPrimitive()) {
-            prefix = prefixEl.getAsString();
-        }
-
-        String result = prefix + translateAmp(raw);
-        for (Map.Entry<String, String> entry : placeholders.entrySet()) {
-            result = result.replace("%" + entry.getKey() + "%", entry.getValue());
-        }
-        return LegacyText.of(result);
+        return messages.getMessage(path, placeholders);
     }
 
     public MutableComponent getRawMessage(String path, Map<String, String> placeholders) {
-        JsonElement element = get(path);
-        String raw = element != null && element.isJsonPrimitive() ? element.getAsString() : "";
-        if (raw.isEmpty()) {
-            return LegacyText.of("\u00a7cMessage not found: " + path);
-        }
-
-        String result = translateAmp(raw);
-        for (Map.Entry<String, String> entry : placeholders.entrySet()) {
-            result = result.replace("%" + entry.getKey() + "%", entry.getValue());
-        }
-        return LegacyText.of(result);
+        return messages.getRawMessage(path, placeholders);
     }
 
     public String buildProgressBar(double current, double max) {
         String symbol = getStringOr("ui.progress-bar.symbol", "\u25a0");
         int length = getInt("ui.progress-bar.length", 20);
         return com.demonzdevelopment.onlysleep.fabric.util.NightMath.progressBar(current, max, symbol, length);
-    }
-
-    private static String translateAmp(String input) {
-        StringBuilder sb = new StringBuilder(input);
-        for (int i = 0; i < sb.length() - 1; i++) {
-            if (sb.charAt(i) == '&') {
-                char code = Character.toLowerCase(sb.charAt(i + 1));
-                if ("0123456789abcdefklmnor".indexOf(code) >= 0) {
-                    sb.setCharAt(i, '\u00a7');
-                }
-            }
-        }
-        return sb.toString();
     }
 
     public boolean isWorldEnabled(String worldId) {
@@ -271,25 +163,20 @@ public class FabricConfigManager {
 
 
     public void save() {
-        Path target = configDir.resolve("config.json");
-        try (Writer writer = Files.newBufferedWriter(target, StandardCharsets.UTF_8)) {
-            GSON.toJson(config, writer);
-        } catch (IOException e) {
-            throw new IllegalStateException("Failed to save config.json", e);
-        }
+        ConfigFiles.write(configDir.resolve("config.json"), config);
     }
 
     public void setValue(String path, Object value) {
         JsonElement element;
-        if (value instanceof Boolean) element = new com.google.gson.JsonPrimitive((Boolean) value);
-        else if (value instanceof Number) element = new com.google.gson.JsonPrimitive((Number) value);
-        else if (value instanceof String) element = new com.google.gson.JsonPrimitive((String) value);
+        if (value instanceof Boolean) element = new JsonPrimitive((Boolean) value);
+        else if (value instanceof Number) element = new JsonPrimitive((Number) value);
+        else if (value instanceof String) element = new JsonPrimitive((String) value);
         else if (value instanceof List) {
-            com.google.gson.JsonArray arr = new com.google.gson.JsonArray();
-            for (Object o : (List<?>) value) arr.add(o == null ? com.google.gson.JsonNull.INSTANCE : new com.google.gson.JsonPrimitive(o.toString()));
+            JsonArray arr = new JsonArray();
+            for (Object o : (List<?>) value) arr.add(o == null ? JsonNull.INSTANCE : new JsonPrimitive(o.toString()));
             element = arr;
         } else if (value instanceof JsonElement) element = (JsonElement) value;
-        else element = new com.google.gson.JsonPrimitive(value.toString());
+        else element = new JsonPrimitive(value.toString());
         setJson(path, element);
         save();
     }
