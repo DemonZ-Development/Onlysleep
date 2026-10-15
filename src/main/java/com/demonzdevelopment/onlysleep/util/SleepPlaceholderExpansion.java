@@ -8,6 +8,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -49,7 +50,7 @@ public class SleepPlaceholderExpansion extends PlaceholderExpansion {
     @Override
     public @Nullable String onPlaceholderRequest(Player player, @NotNull String params) {
         SleepManager sleepManager = plugin.getSleepManager();
-        String paramsLower = params.toLowerCase();
+        String paramsLower = params.toLowerCase(Locale.ROOT);
 
         switch (paramsLower) {
             case "version":

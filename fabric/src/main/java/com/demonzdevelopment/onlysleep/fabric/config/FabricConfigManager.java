@@ -17,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class FabricConfigManager {
@@ -325,7 +326,7 @@ public class FabricConfigManager {
     }
 
     public boolean setSkipType(String type) {
-        String lower = type.toLowerCase();
+        String lower = type.toLowerCase(Locale.ROOT);
         if (!lower.equals("instant") && !lower.equals("gradual") && !lower.equals("speed")) return false;
         setValue("skip-type", lower);
         return true;

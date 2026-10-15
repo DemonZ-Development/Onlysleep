@@ -11,6 +11,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import java.io.File;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class ConfigManager {
@@ -134,12 +135,12 @@ public class ConfigManager {
 
         this.showBossBar = config.getBoolean("ui.boss-bar.enabled", true);
         try {
-            this.bossBarColor = BarColor.valueOf(config.getString("ui.boss-bar.color", "BLUE").toUpperCase());
+            this.bossBarColor = BarColor.valueOf(config.getString("ui.boss-bar.color", "BLUE").toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
             this.bossBarColor = BarColor.BLUE;
         }
         try {
-            this.bossBarStyle = BarStyle.valueOf(config.getString("ui.boss-bar.style", "SOLID").toUpperCase());
+            this.bossBarStyle = BarStyle.valueOf(config.getString("ui.boss-bar.style", "SOLID").toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
             this.bossBarStyle = BarStyle.SOLID;
         }
@@ -292,7 +293,7 @@ public class ConfigManager {
     public List<String> getDisabledGameModes() { return disabledGameModes; }
 
     public boolean isGameModeDisabled(String gameMode) {
-        return disabledGameModes.contains(gameMode.toUpperCase());
+        return disabledGameModes.contains(gameMode.toUpperCase(Locale.ROOT));
     }
 
     public void setValue(String path, Object value) {
@@ -333,7 +334,7 @@ public class ConfigManager {
     }
 
     public boolean setSkipType(String type) {
-        String lower = type.toLowerCase();
+        String lower = type.toLowerCase(Locale.ROOT);
         if (!lower.equals("instant") && !lower.equals("gradual") && !lower.equals("speed")) return false;
         setValue("skip-type", lower);
         return true;
