@@ -1,0 +1,108 @@
+package com.demonzdevelopment.onlysleep.manager;
+
+import com.demonzdevelopment.onlysleep.config.ConfigManager;
+import org.bukkit.Bukkit;
+import org.bukkit.GameRule;
+import org.bukkit.World;
+
+import java.util.HashSet;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+final class SleepGamerules {
+
+    interface GameruleAccess {
+        Integer get(World world);
+
+        void set(World world, int value);
+    }
+
+    static final class BukkitGameruleAccess implements GameruleAccess {
+        private GameRule<Integer> rule;
+
+        @Override
+        public Integer get(World world) {
+            return world.getGameRuleValue(rule());
+        }
+
+        @Override
+        public void set(World world, int value) {
+            world.setGameRule(rule(), value);
+        }
+
+        private GameRule<Integer> rule() {
+            if (rule == null) {
+                rule = resolve();
+            }
+            return rule;
+        }
+
+        @SuppressWarnings({"unchecked", "removal"})
+        private static GameRule<Integer> resolve() {
+            try {
+                Class<?> gameRules = Class.forName("org.bukkit.GameRules");
+                return (GameRule<Integer>) gameRules.getField("PLAYERS_SLEEPING_PERCENTAGE").get(null);
+            } catch (ClassNotFoundException e) {
+                return GameRule.PLAYERS_SLEEPING_PERCENTAGE;
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("Unable to resolve players sleeping percentage gamerule", e);
+            }
+        }
+    }
+
+    private final ConfigManager configManager;
+    private final GameruleAccess access;
+    private final Map<World, Integer> originalValues = new ConcurrentHashMap<>();
+
+    SleepGamerules(ConfigManager configManager, GameruleAccess access) {
+        this.configManager = configManager;
+        this.access = access;
+    }
+
+    void applyAll() {
+        boolean manageGamerule = configManager.isManageGamerule();
+
+        for (World world : new HashSet<>(originalValues.keySet())) {
+            if (!manageGamerule || !configManager.isWorldEnabled(world.getName())) {
+                restore(world);
+            }
+        }
+
+        if (!manageGamerule) {
+            return;
+        }
+
+        for (World world : Bukkit.getWorlds()) {
+            apply(world);
+        }
+    }
+
+    void apply(World world) {
+        if (!configManager.isManageGamerule()
+                || !configManager.isWorldEnabled(world.getName())) {
+            restore(world);
+            return;
+        }
+
+        Integer current = access.get(world);
+        if (current == null) {
+            return;
+        }
+
+        originalValues.putIfAbsent(world, current);
+        access.set(world, 101);
+    }
+
+    void restoreAll() {
+        for (World world : new HashSet<>(originalValues.keySet())) {
+            restore(world);
+        }
+    }
+
+    void restore(World world) {
+        Integer original = originalValues.remove(world);
+        if (original != null) {
+            access.set(world, original);
+        }
+    }
+}

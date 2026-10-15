@@ -1,5 +1,6 @@
 package com.demonzdevelopment.onlysleep.fabric;
 
+import com.demonzdevelopment.onlysleep.fabric.command.OnlysleepCommands;
 import com.demonzdevelopment.onlysleep.fabric.config.FabricConfigManager;
 import com.demonzdevelopment.onlysleep.fabric.scheduler.TaskScheduler;
 import com.demonzdevelopment.onlysleep.fabric.tracker.AfkTracker;
