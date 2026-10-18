@@ -4,18 +4,28 @@
 
 ---
 
-## [1.4.4] - 2026-10-12
+## [1.4.4] - 2026-10-18
 
 ### Security
-- Fixed the four ReDoS-prone regular expressions reported by CodeQL (version parsing on Paper/Fabric and paste response parsing on both platforms)
-- Replaced deprecated Bukkit APIs flagged by code scanning (`JavaPlugin.getDescription`, `Player.getDisplayName`, `Player.sendTitle`, `Sound.valueOf`, `TextComponent.fromLegacyText`, `Spigot.sendMessage`, `World.get/setGameRuleValue`) with their Adventure/registry replacements
-- Removed dead code flagged by code scanning: an unread `totalSteps` local in the Fabric gradual-skip scheduler and an unused `sender` parameter in `/onlysleep set`
-- Null-hardened Fabric `/onlysleep world`/`gamemode` handling where the bare action string was dereferenced
-- Made the Fabric `TaskScheduler.Task` holder static, since it never uses its enclosing instance
+- Fixed ReDoS-prone regular expressions in version and paste response parsing on Paper and Fabric
+- Replaced deprecated Bukkit APIs flagged by code scanning (`getDescription`, `getDisplayName`, `sendTitle`, `Sound.valueOf`, `TextComponent.fromLegacyText`, `Spigot.sendMessage`, `World.get/setGameRuleValue`) with Adventure and PluginMeta replacements
+- Removed dead code and made the Fabric `TaskScheduler.Task` holder static
+- Null-hardened Fabric `/onlysleep world` and `/onlysleep gamemode` command handlers
+
+### Fixed
+- Fixed an inverted creative-mode check in Fabric `SleepCounts` that miscounted required sleepers
+- Fixed double percentage symbol appearing in `/onlysleep status` on Paper
+- Moved diagnostic dump paste uploads off the main server thread to run asynchronously
+- Replaced deprecated `org.bukkit.ChatColor` across Paper with a dedicated `LegacyText` helper to eliminate deprecation warnings while preserving formatting
+- Added support for underscores in raw Fabric configuration paths and improved percentage value parsing
+- Enforced `Locale.ROOT` across commands and configuration keys to prevent locale-specific casing bugs
 
 ### Changed
-- Update checks now point at https://demonz.org/projects/onlysleep; the Modrinth download link is still shown alongside it
-- The Halloween countdown is now colourised (ANSI 256 for the console, legacy colour codes for in-chat greetings)
+- Refactored monolithic sleep managers on Paper and Fabric into dedicated lifecycle controllers (`SkipCoordinator`, `GradualSkipController`, `SleepCounts`, `SleepEffects`, `SleepGamerules`)
+- Split command handlers into dedicated action, dump, and config editor classes
+- Unified bed-leave and disconnect handling into a shared departure path on both platforms
+- Update checks now point at https://demonz.org/projects/onlysleep alongside Modrinth
+- Halloween countdown display is now colourised for both console and in-game chat
 
 ---
 
