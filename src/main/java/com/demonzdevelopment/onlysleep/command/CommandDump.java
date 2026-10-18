@@ -3,10 +3,10 @@ package com.demonzdevelopment.onlysleep.command;
 import com.demonzdevelopment.onlysleep.Onlysleep;
 import com.demonzdevelopment.onlysleep.config.ConfigManager;
 import com.demonzdevelopment.onlysleep.util.AfkTracker;
+import com.demonzdevelopment.onlysleep.util.LegacyText;
 import com.demonzdevelopment.onlysleep.util.PlatformAdapter;
 import com.demonzdevelopment.onlysleep.util.SchedulerAdapter;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
@@ -36,7 +36,7 @@ final class CommandDump {
             sender.sendMessage(configManager.getMessage("command.no-permission"));
             return;
         }
-        sender.sendMessage(ChatColor.YELLOW + "Generating dump...");
+        sender.sendMessage(LegacyText.colorize("&eGenerating dump..."));
 
         try {
             String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
@@ -117,26 +117,26 @@ final class CommandDump {
 
             sb.append("\n--- End Dump ---\n");
             Files.writeString(dumpFile.toPath(), sb.toString(), StandardCharsets.UTF_8);
-            sender.sendMessage(ChatColor.GREEN + "Dump saved to " + dumpFile.getPath());
+            sender.sendMessage(LegacyText.colorize("&aDump saved to " + dumpFile.getPath()));
             plugin.getLogger().info("Dump created: " + dumpFile.getAbsolutePath());
 
 
             if (sender instanceof Player) {
                 if (args.length > 1 && (args[1].equalsIgnoreCase("paste") || args[1].equalsIgnoreCase("upload"))) {
-                    sender.sendMessage(ChatColor.YELLOW + "Uploading to paste...");
+                    sender.sendMessage(LegacyText.colorize("&eUploading to paste..."));
                     startPasteUpload(sender, sb.toString());
                 } else {
-                    sender.sendMessage(ChatColor.GRAY + "Run /onlysleep dump paste to also upload to paste.mcsrv.top");
+                    sender.sendMessage(LegacyText.colorize("&7Run /onlysleep dump paste to also upload to paste.mcsrv.top"));
                 }
             } else {
 
-                sender.sendMessage(ChatColor.GRAY + "--- Dump preview (first 20 lines) ---");
+                sender.sendMessage(LegacyText.colorize("&7--- Dump preview (first 20 lines) ---"));
                 String[] lines = sb.toString().split("\n");
-                for (int i = 0; i < Math.min(20, lines.length); i++) sender.sendMessage(ChatColor.GRAY + lines[i]);
+                for (int i = 0; i < Math.min(20, lines.length); i++) sender.sendMessage(LegacyText.colorize("&7") + lines[i]);
             }
 
         } catch (Exception e) {
-            sender.sendMessage(ChatColor.RED + "Dump failed: " + e.getMessage());
+            sender.sendMessage(LegacyText.colorize("&cDump failed: " + e.getMessage()));
             plugin.getLogger().log(Level.SEVERE, "Dump failed", e);
         }
     }
@@ -145,9 +145,9 @@ final class CommandDump {
         Thread uploader = new Thread(() -> {
             try {
                 String pasteUrl = uploadToPaste(content);
-                SchedulerAdapter.runGlobalTask(plugin, () -> sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&aPaste uploaded: &b" + pasteUrl)));
+                SchedulerAdapter.runGlobalTask(plugin, () -> sender.sendMessage(LegacyText.colorize("&aPaste uploaded: &b" + pasteUrl)));
             } catch (Exception ex) {
-                SchedulerAdapter.runGlobalTask(plugin, () -> sender.sendMessage(ChatColor.RED + "Paste upload failed: " + ex.getMessage()));
+                SchedulerAdapter.runGlobalTask(plugin, () -> sender.sendMessage(LegacyText.colorize("&cPaste upload failed: " + ex.getMessage())));
             }
         }, "Onlysleep-Paste-Upload");
         uploader.setDaemon(true);

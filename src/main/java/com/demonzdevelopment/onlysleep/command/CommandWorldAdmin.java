@@ -2,8 +2,8 @@ package com.demonzdevelopment.onlysleep.command;
 
 import com.demonzdevelopment.onlysleep.Onlysleep;
 import com.demonzdevelopment.onlysleep.config.ConfigManager;
+import com.demonzdevelopment.onlysleep.util.LegacyText;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.command.CommandSender;
 
@@ -50,40 +50,40 @@ final class CommandWorldAdmin {
             return;
         }
         if (args.length < 2) {
-            sender.sendMessage(ChatColor.RED + "Usage: /onlysleep world <enable|disable|list> [world]");
-            sender.sendMessage(ChatColor.GRAY + "Current disabled: " + (configManager.getConfig().getStringList("disabled-worlds").isEmpty() ? "none" : String.join(", ", configManager.getConfig().getStringList("disabled-worlds"))));
+            sender.sendMessage(LegacyText.colorize("&cUsage: /onlysleep world <enable|disable|list> [world]"));
+            sender.sendMessage(LegacyText.colorize("&7Current disabled: " + (configManager.getConfig().getStringList("disabled-worlds").isEmpty() ? "none" : String.join(", ", configManager.getConfig().getStringList("disabled-worlds")))));
             return;
         }
         String action = args[1].toLowerCase(Locale.ROOT);
         if (action.equals("list")) {
             List<String> list = configManager.getConfig().getStringList("disabled-worlds");
-            sender.sendMessage(ChatColor.YELLOW + "Disabled worlds: " + (list.isEmpty() ? "none" : String.join(", ", list)));
+            sender.sendMessage(LegacyText.colorize("&eDisabled worlds: " + (list.isEmpty() ? "none" : String.join(", ", list))));
             return;
         }
         if (args.length < 3) {
-            sender.sendMessage(ChatColor.RED + "Usage: /onlysleep world <enable|disable> <world>");
+            sender.sendMessage(LegacyText.colorize("&cUsage: /onlysleep world <enable|disable> <world>"));
             return;
         }
         String world = args[2];
         List<String> disabled = new ArrayList<>(configManager.getConfig().getStringList("disabled-worlds"));
         if (action.equals("disable")) {
             if (disabled.contains(world)) {
-                sender.sendMessage(ChatColor.YELLOW + "World '" + world + "' already disabled");
+                sender.sendMessage(LegacyText.colorize("&eWorld '" + world + "' already disabled"));
                 return;
             }
             disabled.add(world);
             configManager.setValue("disabled-worlds", disabled);
-            sender.sendMessage(ChatColor.GREEN + "Disabled world '" + world + "'");
+            sender.sendMessage(LegacyText.colorize("&aDisabled world '" + world + "'"));
         } else if (action.equals("enable")) {
             if (!disabled.contains(world)) {
-                sender.sendMessage(ChatColor.YELLOW + "World '" + world + "' already enabled");
+                sender.sendMessage(LegacyText.colorize("&eWorld '" + world + "' already enabled"));
                 return;
             }
             disabled.remove(world);
             configManager.setValue("disabled-worlds", disabled);
-            sender.sendMessage(ChatColor.GREEN + "Enabled world '" + world + "'");
+            sender.sendMessage(LegacyText.colorize("&aEnabled world '" + world + "'"));
         } else {
-            sender.sendMessage(ChatColor.RED + "Use enable/disable/list");
+            sender.sendMessage(LegacyText.colorize("&cUse enable/disable/list"));
         }
         plugin.getSleepManager().applyGamerules();
     }
@@ -94,33 +94,33 @@ final class CommandWorldAdmin {
             return;
         }
         if (args.length < 2) {
-            sender.sendMessage(ChatColor.RED + "Usage: /onlysleep gamemode <enable|disable|list> [gamemode]");
-            sender.sendMessage(ChatColor.GRAY + "Disabled: " + (configManager.getConfig().getStringList("disabled-gamemodes").isEmpty() ? "none" : String.join(", ", configManager.getConfig().getStringList("disabled-gamemodes"))));
+            sender.sendMessage(LegacyText.colorize("&cUsage: /onlysleep gamemode <enable|disable|list> [gamemode]"));
+            sender.sendMessage(LegacyText.colorize("&7Disabled: " + (configManager.getConfig().getStringList("disabled-gamemodes").isEmpty() ? "none" : String.join(", ", configManager.getConfig().getStringList("disabled-gamemodes")))));
             return;
         }
         String action = args[1].toLowerCase(Locale.ROOT);
         if (action.equals("list")) {
             List<String> list = configManager.getConfig().getStringList("disabled-gamemodes");
-            sender.sendMessage(ChatColor.YELLOW + "Disabled gamemodes: " + (list.isEmpty() ? "none" : String.join(", ", list)));
+            sender.sendMessage(LegacyText.colorize("&eDisabled gamemodes: " + (list.isEmpty() ? "none" : String.join(", ", list))));
             return;
         }
         if (args.length < 3) {
-            sender.sendMessage(ChatColor.RED + "Usage: /onlysleep gamemode <enable|disable> <gamemode>");
+            sender.sendMessage(LegacyText.colorize("&cUsage: /onlysleep gamemode <enable|disable> <gamemode>"));
             return;
         }
         String gm = args[2].toUpperCase(Locale.ROOT);
-        try { GameMode.valueOf(gm); } catch (Exception e) { sender.sendMessage(ChatColor.RED + "Invalid gamemode: " + gm + " (SURVIVAL, CREATIVE, ADVENTURE, SPECTATOR)"); return; }
+        try { GameMode.valueOf(gm); } catch (Exception e) { sender.sendMessage(LegacyText.colorize("&cInvalid gamemode: " + gm + " (SURVIVAL, CREATIVE, ADVENTURE, SPECTATOR)")); return; }
         List<String> disabled = new ArrayList<>(configManager.getConfig().getStringList("disabled-gamemodes"));
         if (action.equals("disable")) {
-            if (disabled.contains(gm)) { sender.sendMessage(ChatColor.YELLOW + "Gamemode '" + gm + "' already disabled"); return; }
+            if (disabled.contains(gm)) { sender.sendMessage(LegacyText.colorize("&eGamemode '" + gm + "' already disabled")); return; }
             disabled.add(gm);
             configManager.setValue("disabled-gamemodes", disabled);
-            sender.sendMessage(ChatColor.GREEN + "Disabled gamemode '" + gm + "'");
+            sender.sendMessage(LegacyText.colorize("&aDisabled gamemode '" + gm + "'"));
         } else if (action.equals("enable")) {
-            if (!disabled.contains(gm)) { sender.sendMessage(ChatColor.YELLOW + "Gamemode '" + gm + "' already enabled"); return; }
+            if (!disabled.contains(gm)) { sender.sendMessage(LegacyText.colorize("&eGamemode '" + gm + "' already enabled")); return; }
             disabled.remove(gm);
             configManager.setValue("disabled-gamemodes", disabled);
-            sender.sendMessage(ChatColor.GREEN + "Enabled gamemode '" + gm + "'");
-        } else sender.sendMessage(ChatColor.RED + "Use enable/disable/list");
+            sender.sendMessage(LegacyText.colorize("&aEnabled gamemode '" + gm + "'"));
+        } else sender.sendMessage(LegacyText.colorize("&cUse enable/disable/list"));
     }
 }

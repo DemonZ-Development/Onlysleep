@@ -3,6 +3,7 @@ package com.demonzdevelopment.onlysleep.api;
 import com.demonzdevelopment.onlysleep.Onlysleep;
 import com.demonzdevelopment.onlysleep.config.ConfigManager;
 import com.demonzdevelopment.onlysleep.manager.SleepManager;
+import com.demonzdevelopment.onlysleep.util.LegacyText;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -147,8 +148,7 @@ public final class OnlysleepAPI {
 
     public static String stripColor(String minecraftMessage) {
         if (minecraftMessage == null) return null;
-        String translated = org.bukkit.ChatColor.translateAlternateColorCodes('&', minecraftMessage);
-        return org.bukkit.ChatColor.stripColor(translated);
+        return LegacyText.strip(LegacyText.colorize(minecraftMessage));
     }
 
 

@@ -30,12 +30,17 @@ Displays plugin version information and current settings.
 
 **Output:**
 ```
-=== Onlysleep v1.4.2 ===
-Version: 1.4.2
+=== Onlysleep v1.4.4 ===
+Version: 1.4.4
 Author: Demonz Development
 Status: Enabled | Paper
-Sleep Required: 50%
+Sleep Required: 0%
 Platform: Paper
+--- Links ---
+» Modrinth: https://modrinth.com/plugin/onlysleep
+» GitHub: https://github.com/DemonZ-Development/Onlysleep
+» Website: https://demonz.org
+» Discord: https://discord.gg/qkvkEaPryF
 ============================
 ```
 
@@ -52,7 +57,7 @@ Shows detailed plugin status including platform, version, and all major settings
 === Onlysleep Status ===
 Platform: Paper
 Minecraft: 26.3
-Version: 1.4.2
+Version: 1.4.4
 Sleep %: 0%
 Per-World: Yes
 Boss Bar: Enabled

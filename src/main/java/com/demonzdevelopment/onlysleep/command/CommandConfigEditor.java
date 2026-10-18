@@ -2,7 +2,7 @@ package com.demonzdevelopment.onlysleep.command;
 
 import com.demonzdevelopment.onlysleep.Onlysleep;
 import com.demonzdevelopment.onlysleep.config.ConfigManager;
-import org.bukkit.ChatColor;
+import com.demonzdevelopment.onlysleep.util.LegacyText;
 import org.bukkit.command.CommandSender;
 
 import java.util.HashMap;
@@ -31,19 +31,19 @@ final class CommandConfigEditor {
             return;
         }
         if (args.length < 2) {
-            sender.sendMessage(ChatColor.RED + "Usage: /onlysleep get <option>");
-            sender.sendMessage(ChatColor.GRAY + "Options: percentage, skiptype, perworld, skipdelay, morningtime, resettime, gradualspeed, clearweather, clearthunder, bossbar, actionbar, etc. Or raw path e.g. afk-detection.time-seconds");
+            sender.sendMessage(LegacyText.colorize("&cUsage: /onlysleep get <option>"));
+            sender.sendMessage(LegacyText.colorize("&7Options: percentage, skiptype, perworld, skipdelay, morningtime, resettime, gradualspeed, clearweather, clearthunder, bossbar, actionbar, etc. Or raw path e.g. afk-detection.time-seconds"));
 
-            sender.sendMessage(ChatColor.YELLOW + "percentage=" + configManager.getSleepPercentage() + "%  skiptype=" + configManager.getSkipType() + "  perworld=" + configManager.isPerWorldSleep());
+            sender.sendMessage(LegacyText.colorize("&epercentage=" + configManager.getSleepPercentage() + "%  skiptype=" + configManager.getSkipType() + "  perworld=" + configManager.isPerWorldSleep()));
             return;
         }
         String key = args[1].toLowerCase(Locale.ROOT);
         String val = resolveGet(key);
         if (val == null) val = configManager.getValueAsString(key);
         if (val == null) {
-            sender.sendMessage(ChatColor.RED + "Unknown option '" + key + "'");
+            sender.sendMessage(LegacyText.colorize("&cUnknown option '" + key + "'"));
         } else {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&7" + key + " &8= &b" + val));
+            sender.sendMessage(LegacyText.colorize("&7" + key + " &8= &b" + val));
         }
     }
 
@@ -53,8 +53,8 @@ final class CommandConfigEditor {
             return;
         }
         if (args.length < 2) {
-            sender.sendMessage(ChatColor.RED + "Usage: /onlysleep toggle <option>");
-            sender.sendMessage(ChatColor.GRAY + "Toggleable: perworld, resettime, clearweather, clearthunder, bossbar, actionbar, progressbar, title, sounds, managegamerule, countafk, excludeafk");
+            sender.sendMessage(LegacyText.colorize("&cUsage: /onlysleep toggle <option>"));
+            sender.sendMessage(LegacyText.colorize("&7Toggleable: perworld, resettime, clearweather, clearthunder, bossbar, actionbar, progressbar, title, sounds, managegamerule, countafk, excludeafk"));
             return;
         }
         String key = args[1].toLowerCase(Locale.ROOT);
@@ -71,11 +71,11 @@ final class CommandConfigEditor {
                 sender.sendMessage(configManager.getMessage("command.set-success", ph));
                 return;
             }
-            sender.sendMessage(ChatColor.RED + "Cannot toggle '" + key + "' - not a boolean option");
+            sender.sendMessage(LegacyText.colorize("&cCannot toggle '" + key + "' - not a boolean option"));
             return;
         }
         if (!current.equalsIgnoreCase("true") && !current.equalsIgnoreCase("false")) {
-            sender.sendMessage(ChatColor.RED + "Option '" + key + "' is not toggleable (value=" + current + ")");
+            sender.sendMessage(LegacyText.colorize("&cOption '" + key + "' is not toggleable (value=" + current + ")"));
             return;
         }
         boolean next = !Boolean.parseBoolean(current);

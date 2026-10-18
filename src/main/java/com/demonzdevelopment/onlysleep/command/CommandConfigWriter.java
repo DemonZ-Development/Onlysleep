@@ -3,7 +3,7 @@ package com.demonzdevelopment.onlysleep.command;
 import com.demonzdevelopment.onlysleep.Onlysleep;
 import com.demonzdevelopment.onlysleep.config.ConfigManager;
 import com.demonzdevelopment.onlysleep.util.AfkTracker;
-import org.bukkit.ChatColor;
+import com.demonzdevelopment.onlysleep.util.LegacyText;
 import org.bukkit.command.CommandSender;
 
 import java.util.Arrays;
@@ -27,9 +27,9 @@ final class CommandConfigWriter {
             return;
         }
         if (args.length < 3) {
-            sender.sendMessage(ChatColor.RED + "Usage: /onlysleep set <option> <value>");
-            sender.sendMessage(ChatColor.GRAY + "Options: percentage <0-100>, skiptype <instant|gradual|speed>, perworld <true|false>, skipdelay <ticks>, morningtime <ticks>, resettime <true|false>, gradualspeed <ticks>, clearweather <true|false>, clearthunder <true|false>, bossbar <true|false>, actionbar <true|false>, progressbar <true|false>, title <true|false>, sounds <true|false>, managegamerule <true|false>");
-            sender.sendMessage(ChatColor.GRAY + "Or raw path: /onlysleep set <config.path> <value>  e.g. afk-detection.time-seconds 300");
+            sender.sendMessage(LegacyText.colorize("&cUsage: /onlysleep set <option> <value>"));
+            sender.sendMessage(LegacyText.colorize("&7Options: percentage <0-100>, skiptype <instant|gradual|speed>, perworld <true|false>, skipdelay <ticks>, morningtime <ticks>, resettime <true|false>, gradualspeed <ticks>, clearweather <true|false>, clearthunder <true|false>, bossbar <true|false>, actionbar <true|false>, progressbar <true|false>, title <true|false>, sounds <true|false>, managegamerule <true|false>"));
+            sender.sendMessage(LegacyText.colorize("&7Or raw path: /onlysleep set <config.path> <value>  e.g. afk-detection.time-seconds 300"));
             return;
         }
         String key = args[1].toLowerCase(Locale.ROOT);
@@ -49,9 +49,9 @@ final class CommandConfigWriter {
                 plugin.getLogger().info(sender.getName() + " set " + key + " = " + value);
             }
         } catch (IllegalArgumentException e) {
-            sender.sendMessage(ChatColor.RED + e.getMessage());
+            sender.sendMessage(LegacyText.colorize("&c" + e.getMessage()));
         } catch (Exception e) {
-            sender.sendMessage(ChatColor.RED + "Failed to set value: " + e.getMessage());
+            sender.sendMessage(LegacyText.colorize("&cFailed to set value: " + e.getMessage()));
             plugin.getLogger().warning("Failed to set config " + key + ": " + e.getMessage());
         }
     }

@@ -1,7 +1,7 @@
 package com.demonzdevelopment.onlysleep.config;
 
 import com.demonzdevelopment.onlysleep.Onlysleep;
-import org.bukkit.ChatColor;
+import com.demonzdevelopment.onlysleep.util.LegacyText;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -42,7 +42,7 @@ class ConfigManagerTest {
     }
 
     private int countSymbols(String bar, String symbol) {
-        String stripped = ChatColor.stripColor(bar);
+        String stripped = LegacyText.strip(bar);
         int count = 0;
         int idx = 0;
         while ((idx = stripped.indexOf(symbol, idx)) != -1) {
@@ -71,7 +71,7 @@ class ConfigManagerTest {
 
         assertEquals(20, countSymbols(bar, "\u25A0"), "All 20 symbols should be present");
 
-        assertTrue(bar.contains(ChatColor.COLOR_CHAR + "a"), "Should contain green color code");
+        assertTrue(bar.contains("\u00A7a"), "Should contain green color code");
 
         assertFalse(bar.contains("§7"), "Should not contain gray section when nothing remains");
     }
@@ -80,8 +80,8 @@ class ConfigManagerTest {
     void buildProgressBar_ReturnsHalfGreenHalfGray_WhenCurrentIsHalfOfMax() {
         String bar = configManager.buildProgressBar(10, 20);
         assertNotNull(bar);
-        assertTrue(bar.contains(ChatColor.COLOR_CHAR + "a"), "Should contain green section");
-        assertTrue(bar.contains(ChatColor.COLOR_CHAR + "7"), "Should contain gray section");
+        assertTrue(bar.contains("\u00A7a"), "Should contain green section");
+        assertTrue(bar.contains("\u00A77"), "Should contain gray section");
         assertEquals(20, countSymbols(bar, "\u25A0"), "Should have 20 symbols total");
     }
 
@@ -90,7 +90,7 @@ class ConfigManagerTest {
         String bar = configManager.buildProgressBar(0, 20);
         assertNotNull(bar);
 
-        assertTrue(bar.contains(ChatColor.COLOR_CHAR + "7"), "Should contain gray section");
+        assertTrue(bar.contains("\u00A77"), "Should contain gray section");
         assertEquals(20, countSymbols(bar, "\u25A0"), "All 20 symbols should be present");
     }
 
