@@ -2,13 +2,19 @@
 
 ---
 
-## [1.4.4] - 2026-10-12
+## [1.4.4] - 2026-10-18
 
-- Fixed the four ReDoS-prone regexes reported by code scanning
-- Replaced deprecated Bukkit APIs (`getDescription`, `getDisplayName`, `sendTitle`, `Sound.valueOf`, `TextComponent.fromLegacyText`, `Spigot.sendMessage`, `World.get/setGameRuleValue`) with Adventure/registry equivalents
-- Removed dead code (unused `totalSteps`, unused `sender` parameter) and null-hardened Fabric world/gamemode handling
-- Update checks now link to https://demonz.org/projects/onlysleep, Modrinth link kept
-- Halloween countdown is now colourised
+- Fixed ReDoS-prone regular expressions in version and diagnostic paste parsing.
+- Replaced deprecated Bukkit methods with Adventure and PluginMeta equivalents across Paper.
+- Replaced deprecated `org.bukkit.ChatColor` with a dedicated `LegacyText` helper.
+- Fixed creative-mode sleep count calculation on Fabric.
+- Fixed double percentage symbol formatting in `/onlysleep status`.
+- Moved diagnostic dump uploads to an asynchronous thread.
+- Added underscore support in Fabric config keys and improved percentage value parsing.
+- Enforced `Locale.ROOT` across commands and parsers on both platforms.
+- Modularized sleep lifecycle, command handlers, and configuration management across Paper and Fabric.
+- Update checks now link to https://demonz.org/projects/onlysleep alongside Modrinth.
+- Coloured countdown display for the Halloween Easter egg.
 
 ---
 
