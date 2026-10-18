@@ -3,10 +3,10 @@ package com.demonzdevelopment.onlysleep.command;
 import com.demonzdevelopment.onlysleep.Onlysleep;
 import com.demonzdevelopment.onlysleep.config.ConfigManager;
 import com.demonzdevelopment.onlysleep.util.AfkTracker;
+import com.demonzdevelopment.onlysleep.util.LegacyText;
 import com.demonzdevelopment.onlysleep.util.OfflinePlayerTracker;
 import com.demonzdevelopment.onlysleep.util.PlatformAdapter;
 import com.demonzdevelopment.onlysleep.util.SchedulerAdapter;
-import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 
 import java.util.HashMap;
@@ -89,22 +89,22 @@ final class CommandActions {
             return;
         }
 
-        sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&8=== &bOnlysleep Status &8==="));
-        sender.sendMessage(ChatColor.translateAlternateColorCodes('&',
+        sender.sendMessage(LegacyText.colorize("&8=== &bOnlysleep Status &8==="));
+        sender.sendMessage(LegacyText.colorize(
             "&7Platform: &b" + plugin.getPlatform().getDisplayName()));
-        sender.sendMessage(ChatColor.translateAlternateColorCodes('&',
+        sender.sendMessage(LegacyText.colorize(
             "&7Minecraft: &b" + PlatformAdapter.getMinecraftVersion()));
-        sender.sendMessage(ChatColor.translateAlternateColorCodes('&',
+        sender.sendMessage(LegacyText.colorize(
             "&7Version: &b" + plugin.version()));
-        sender.sendMessage(ChatColor.translateAlternateColorCodes('&',
+        sender.sendMessage(LegacyText.colorize(
             "&7Sleep %: &b" + configManager.getSleepPercentage() + "%"));
-        sender.sendMessage(ChatColor.translateAlternateColorCodes('&',
+        sender.sendMessage(LegacyText.colorize(
             "&7Per-World: &b" + (configManager.isPerWorldSleep() ? "&aYes" : "&cNo")));
-        sender.sendMessage(ChatColor.translateAlternateColorCodes('&',
+        sender.sendMessage(LegacyText.colorize(
             "&7Boss Bar: &b" + (configManager.isShowBossBar() ? "&aEnabled" : "&cDisabled")));
-        sender.sendMessage(ChatColor.translateAlternateColorCodes('&',
+        sender.sendMessage(LegacyText.colorize(
             "&7Skip Type: &b" + configManager.getSkipType()));
-        sender.sendMessage(ChatColor.translateAlternateColorCodes('&',
+        sender.sendMessage(LegacyText.colorize(
             "&8========================"));
     }
 
@@ -143,19 +143,19 @@ final class CommandActions {
         sender.sendMessage(configManager.getMessage("help.info", placeholders));
         sender.sendMessage(configManager.getMessage("help.status", placeholders));
         sender.sendMessage(configManager.getMessage("help.update", placeholders));
-        sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&7/" + cmd + " set <option> <value> &8- &bChange config (try /" + cmd + " set)"));
-        sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&7/" + cmd + " get <option> &8- &bView config value"));
-        sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&7/" + cmd + " toggle <option> &8- &bToggle boolean"));
-        sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&7/" + cmd + " world <enable|disable|list> [world] &8- &bManage disabled worlds"));
-        sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&7/" + cmd + " gamemode <enable|disable|list> [type] &8- &bManage disabled gamemodes"));
-        sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&7/" + cmd + " dump [paste] &8- &bCreate debug dump"));
+        sender.sendMessage(LegacyText.colorize("&7/" + cmd + " set <option> <value> &8- &bChange config (try /" + cmd + " set)"));
+        sender.sendMessage(LegacyText.colorize("&7/" + cmd + " get <option> &8- &bView config value"));
+        sender.sendMessage(LegacyText.colorize("&7/" + cmd + " toggle <option> &8- &bToggle boolean"));
+        sender.sendMessage(LegacyText.colorize("&7/" + cmd + " world <enable|disable|list> [world] &8- &bManage disabled worlds"));
+        sender.sendMessage(LegacyText.colorize("&7/" + cmd + " gamemode <enable|disable|list> [type] &8- &bManage disabled gamemodes"));
+        sender.sendMessage(LegacyText.colorize("&7/" + cmd + " dump [paste] &8- &bCreate debug dump"));
         sender.sendMessage(configManager.getMessage("help.help", placeholders));
         sender.sendMessage(configManager.getMessage("help.footer", placeholders));
         if (sender.hasPermission("onlysleep.config") || sender.hasPermission("onlysleep.reload")) {
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&8--- &bSet Options &8---"));
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&7percentage &8<0-100> &7skiptype &8<instant|gradual|speed> &7perworld &8<true|false>"));
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&7skipdelay &8<ticks> &7morningtime &8<ticks> &7gradualspeed &8<ticks>"));
-            sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&7clearweather &7clearthunder &7bossbar &7actionbar &7progressbar &7title &7sounds"));
+            sender.sendMessage(LegacyText.colorize("&8--- &bSet Options &8---"));
+            sender.sendMessage(LegacyText.colorize("&7percentage &8<0-100> &7skiptype &8<instant|gradual|speed> &7perworld &8<true|false>"));
+            sender.sendMessage(LegacyText.colorize("&7skipdelay &8<ticks> &7morningtime &8<ticks> &7gradualspeed &8<ticks>"));
+            sender.sendMessage(LegacyText.colorize("&7clearweather &7clearthunder &7bossbar &7actionbar &7progressbar &7title &7sounds"));
         }
     }
 }

@@ -1,7 +1,7 @@
 package com.demonzdevelopment.onlysleep.config;
 
 import com.demonzdevelopment.onlysleep.Onlysleep;
-import org.bukkit.ChatColor;
+import com.demonzdevelopment.onlysleep.util.LegacyText;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -71,7 +71,7 @@ public class ConfigManager {
             for (int i = 0; i < remaining; i++) bar.append(settings.progressBarSymbol);
         }
 
-        return ChatColor.translateAlternateColorCodes('&', bar.toString());
+        return LegacyText.colorize(bar.toString());
     }
 
     public boolean isWorldEnabled(String worldName) {

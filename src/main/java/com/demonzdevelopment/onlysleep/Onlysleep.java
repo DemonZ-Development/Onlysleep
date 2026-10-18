@@ -6,6 +6,7 @@ import com.demonzdevelopment.onlysleep.manager.SleepManager;
 import com.demonzdevelopment.onlysleep.command.OnlysleepCommand;
 import com.demonzdevelopment.onlysleep.seasonal.HalloweenEasterEgg;
 import com.demonzdevelopment.onlysleep.util.AfkTracker;
+import com.demonzdevelopment.onlysleep.util.LegacyText;
 import com.demonzdevelopment.onlysleep.util.OfflinePlayerTracker;
 import com.demonzdevelopment.onlysleep.util.PlatformAdapter;
 import com.demonzdevelopment.onlysleep.util.SchedulerAdapter;
@@ -14,7 +15,6 @@ import com.demonzdevelopment.onlysleep.util.UpdateChecker;
 import org.bstats.bukkit.Metrics;
 import org.bstats.charts.SimplePie;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -120,7 +120,7 @@ public final class Onlysleep extends JavaPlugin {
         if (current != null && player.isOnline()
             && (player.isOp() || player.hasPermission("onlysleep.admin"))) {
             current.greetPlayer(player.getUniqueId(), message ->
-                player.sendMessage(ChatColor.translateAlternateColorCodes('&', "[Onlysleep] " + message)));
+                player.sendMessage(LegacyText.colorize("[Onlysleep] " + message)));
         }
     }
 
