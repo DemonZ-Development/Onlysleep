@@ -2,6 +2,18 @@
 
 ---
 
+## [1.5.0] - 2026-12-04
+
+- Dual-source update checker querying both the DemonZ API (`demonz.org/api`) and Modrinth, plus update-on-join notifications for `onlysleep.update` admins.
+- Added `/onlysleep skip [world]` (`onlysleep.skip`) and live per-world sleep telemetry in `/onlysleep status` across Paper and Fabric.
+- Added optional `skip-cooldown-seconds`, `ui.action-bar.sleeper-only`, `OnlysleepFabricAPI` message/Discord helper parity, and `WinterEasterEgg` for December holidays.
+- Shared `VersionComparator`, `ModrinthUpdater`, `PasteUploader`, `SleepMath`, `LegacyCodes`, and `HolidayRunner` helpers in `common/` across Paper and Fabric.
+- Fixed `/onlysleep get` and `/onlysleep toggle` for `countafk`, `excludeafk`, `resetweather`, `resetthunder`, and `afktime` aliases.
+- Fixed `/onlysleep update` failure reporting, `update.available-links` parity, and `/onlysleep world disable` cancelling active skips.
+- Wired `help.*` and `command.*` message keys, cleaned up unused keys/fields/methods, cached CMI detection, updated startup Discord links, and synced wiki/marketplace docs.
+
+---
+
 ## [1.4.4] - 2026-10-18
 
 - Fixed ReDoS-prone regular expressions in version and diagnostic paste parsing.

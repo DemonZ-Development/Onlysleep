@@ -2,15 +2,18 @@ package com.demonzdevelopment.onlysleep.command;
 
 import com.demonzdevelopment.onlysleep.Onlysleep;
 import com.demonzdevelopment.onlysleep.config.ConfigManager;
+import com.demonzdevelopment.onlysleep.manager.SleepManager;
 import com.demonzdevelopment.onlysleep.util.LegacyText;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 final class CommandWorldAdmin {
@@ -66,26 +69,37 @@ final class CommandWorldAdmin {
         }
         String world = args[2];
         List<String> disabled = new ArrayList<>(configManager.getConfig().getStringList("disabled-worlds"));
+        SleepManager sleepManager = plugin.getSleepManager();
         if (action.equals("disable")) {
-            if (disabled.contains(world)) {
+            boolean alreadyDisabled = disabled.stream().anyMatch(w -> w.equalsIgnoreCase(world));
+            if (alreadyDisabled) {
                 sender.sendMessage(LegacyText.colorize("&eWorld '" + world + "' already disabled"));
                 return;
             }
-            disabled.add(world);
+            World loaded = Bukkit.getWorld(world);
+            String storedName = loaded != null ? loaded.getName() : world;
+            disabled.add(storedName);
             configManager.setValue("disabled-worlds", disabled);
-            sender.sendMessage(LegacyText.colorize("&aDisabled world '" + world + "'"));
+            if (sleepManager != null && loaded != null) {
+                sleepManager.cleanupWorld(loaded);
+            }
+            sender.sendMessage(configManager.getMessage("command.world-disabled", Map.of("world", storedName)));
         } else if (action.equals("enable")) {
-            if (!disabled.contains(world)) {
+            String matched = disabled.stream().filter(w -> w.equalsIgnoreCase(world)).findFirst().orElse(null);
+            if (matched == null) {
                 sender.sendMessage(LegacyText.colorize("&eWorld '" + world + "' already enabled"));
                 return;
             }
-            disabled.remove(world);
+            disabled.removeIf(w -> w.equalsIgnoreCase(world));
             configManager.setValue("disabled-worlds", disabled);
-            sender.sendMessage(LegacyText.colorize("&aEnabled world '" + world + "'"));
+            sender.sendMessage(configManager.getMessage("command.world-enabled", Map.of("world", matched)));
         } else {
             sender.sendMessage(LegacyText.colorize("&cUse enable/disable/list"));
+            return;
         }
-        plugin.getSleepManager().applyGamerules();
+        if (sleepManager != null) {
+            sleepManager.applyGamerules();
+        }
     }
 
     void handleGamemode(CommandSender sender, String[] args) {
@@ -115,12 +129,12 @@ final class CommandWorldAdmin {
             if (disabled.contains(gm)) { sender.sendMessage(LegacyText.colorize("&eGamemode '" + gm + "' already disabled")); return; }
             disabled.add(gm);
             configManager.setValue("disabled-gamemodes", disabled);
-            sender.sendMessage(LegacyText.colorize("&aDisabled gamemode '" + gm + "'"));
+            sender.sendMessage(configManager.getMessage("command.gamemode-disabled", Map.of("gamemode", gm)));
         } else if (action.equals("enable")) {
             if (!disabled.contains(gm)) { sender.sendMessage(LegacyText.colorize("&eGamemode '" + gm + "' already enabled")); return; }
             disabled.remove(gm);
             configManager.setValue("disabled-gamemodes", disabled);
-            sender.sendMessage(LegacyText.colorize("&aEnabled gamemode '" + gm + "'"));
+            sender.sendMessage(configManager.getMessage("command.gamemode-enabled", Map.of("gamemode", gm)));
         } else sender.sendMessage(LegacyText.colorize("&cUse enable/disable/list"));
     }
 }

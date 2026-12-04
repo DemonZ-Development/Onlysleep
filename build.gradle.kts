@@ -3,7 +3,7 @@ plugins {
     id("com.gradleup.shadow") version "9.5.0"
 }
 
-version = "1.4.4"
+version = "1.5.0"
 
 sourceSets.main {
     java.srcDir("common/src/main/java")

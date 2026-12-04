@@ -85,16 +85,6 @@ Broadcast to all players when the night is successfully skipped.
 Sent to a player who tries to sleep during the day with clear weather.
 
 ```yaml
-  not-safe: "&cYou cannot sleep now - monsters are nearby."
-```
-Sent to a player who tries to sleep with monsters nearby.
-
-```yaml
-  not-required: "&eNo one needs to sleep right now."
-```
-Sent to a player who tries to sleep when the night skip is already scheduled.
-
-```yaml
   cancelled: "&c%player% &ehas stopped sleeping."
 ```
 Sent to all players when someone gets out of bed while a skip is scheduled, cancelling it.
@@ -109,18 +99,23 @@ Shown in the action bar to sleeping players while the skip is pending.
 ```
 Sent to players trying to sleep in a disabled world.
 
+```yaml
+  already-skipping: "&eThe night is already being skipped!"
+```
+Sent to a player who tries to sleep when the night skip is already scheduled.
+
+```yaml
+  cooldown: "&eSleep skip is on cooldown. Try again in &b%seconds%s&e."
+```
+Sent to a player who tries to sleep while `skip-cooldown-seconds` is still active.
+
 ### Weather Messages
 
 ```yaml
 weather:
-  clearing: "&a The storm has been cleared by &b%player%"
+  clearing: "&a☀ The storm has been cleared by &b%player%"
 ```
 Broadcast when a storm is cleared by sleeping.
-
-```yaml
-  already-clear: "&eWeather is already clear."
-```
-Sent to a player trying to sleep during a storm when weather is already clear.
 
 ### Boss Bar
 
@@ -153,18 +148,38 @@ Sent after `/onlysleep reload` fails.
     header: "&8=== &bOnlysleep v%version% &8==="
     version: "&7Version: &b%version%"
     author: "&7Author: &b%author%"
-    status-enabled: "&7Status: &aEnabled &7| &b%platform%"
+    status-enabled: "&7Status: &aEnabled"
     sleep-pct: "&7Sleep Required: &b%percent%%"
     platform: "&7Platform: &b%platform%"
     footer: "&8============================"
 ```
 Messages for `/onlysleep info`.
 
+```yaml
+  set-success: "&aSet &b%key% &ato &b%value%&a!"
+  set-fail: "&cFailed to set %key%: %error%"
+  get-success: "&7%key% &8= &b%value%"
+  get-fail: "&cUnknown option '%key%'"
+  world-enabled: "&aEnabled world &b%world%"
+  world-disabled: "&cDisabled world &b%world%"
+  gamemode-enabled: "&aEnabled gamemode &b%gamemode%"
+  gamemode-disabled: "&cDisabled gamemode &b%gamemode%"
+  dump-success: "&aDump saved to &b%file% &7(%size% KB)"
+  dump-fail: "&cFailed to create dump: %error%"
+  dump-uploading: "&eUploading dump..."
+  dump-uploaded: "&aDump uploaded: &b%url%"
+  dump-preview: "&7--- Dump preview ---"
+  skip-success: "&aSkipped night in &b%world%&a!"
+```
+Messages for configuration, world, game-mode, and diagnostic dump commands.
+
 ### Update Messages
 
 ```yaml
 update:
-  available: "&e A new version is available: &b%new% &e(Current: &7%current%&e) &f- &b/modrinth download"
+  checking: "&eChecking for updates..."
+  available: "&e✨ A new version is available: &b%new% &e(Current: &7%current%&e)"
+  available-links: "&8» &7Download: &bhttps://modrinth.com/plugin/onlysleep &8| &bhttps://demonz.org/projects/onlysleep"
   current: "&aYou are running the latest version."
   check-fail: "&cFailed to check for updates."
 ```
@@ -178,6 +193,14 @@ help:
   reload: "&7/%cmd% reload &8- &bReload configuration"
   info: "&7/%cmd% info &8- &bShow plugin information"
   status: "&7/%cmd% status &8- &bShow plugin status"
+  update: "&7/%cmd% update &8- &bCheck for updates"
+  set: "&7/%cmd% set <option> <value> &8- &bChange config in-game"
+  get: "&7/%cmd% get <option> &8- &bView config value"
+  toggle: "&7/%cmd% toggle <option> &8- &bToggle boolean option"
+  world: "&7/%cmd% world <enable|disable|list> [world] &8- &bManage disabled worlds"
+  gamemode: "&7/%cmd% gamemode <enable|disable|list> [type] &8- &bManage disabled gamemodes"
+  dump: "&7/%cmd% dump [paste] &8- &bCreate debug dump (add paste to upload)"
+  skip: "&7/%cmd% skip [world] &8- &bForce skip night"
   help: "&7/%cmd% help &8- &bShow this help"
   footer: "&8========================"
 ```

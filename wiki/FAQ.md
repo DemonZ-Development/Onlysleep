@@ -12,8 +12,8 @@ Example with 10 eligible players:
 
 | Percentage | Required |
 |------------|----------|
-| 0% (one-player sleep) | 1 |
-| 50% (default) | 5 |
+| 0% (one-player sleep, default) | 1 |
+| 50% | 5 |
 | 75% | 8 |
 | 100% | 10 |
 
@@ -72,10 +72,10 @@ Enable `require-all-players-online: true` in `config.yml`. When enabled, if any 
 
 ### How do I add a cooldown to prevent spamming night skip?
 
-Onlysleep doesn't have a built-in cooldown, but you can achieve a similar effect by:
+Set `skip-cooldown-seconds` in `config.yml` (e.g., `30`) to enforce a per-world cooldown after each completed skip. You can also combine it with:
 
 1. Setting `skip-delay-ticks` to a higher value (e.g., `100` for 5 seconds)
-2. The skip prevents re-skipping while pending (players see "No one needs to sleep right now")
+2. The skip prevents re-skipping while pending (players see "The night is already being skipped!")
 
 ### Can I use Onlysleep with other sleep plugins?
 
@@ -160,7 +160,7 @@ If you encounter a bug:
    - Steps to reproduce the bug
    - Any relevant console errors
    - Your `config.yml` (if relevant)
-4. **Join** the [Discord](https://discord.gg/demonzdevelopment) for faster support
+4. **Join** the [Discord](https://discord.gg/qkvkEaPryF) for faster support
 
 ---
 
@@ -168,5 +168,5 @@ If you encounter a bug:
 
 - Check the [Configuration Reference](Configuration) for all available settings
 - Review the [Commands & Permissions](Commands-and-Permissions) to ensure proper setup
-- Join the [Discord](https://discord.gg/demonzdevelopment) for community support
+- Join the [Discord](https://discord.gg/qkvkEaPryF) for community support
 - Open a [GitHub Issue](https://github.com/DemonzDevelopment/Onlysleep/issues)

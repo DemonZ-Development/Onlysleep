@@ -1,11 +1,15 @@
 package com.demonzdevelopment.onlysleep.fabric.command;
 
 import com.demonzdevelopment.onlysleep.fabric.OnlysleepMod;
+import com.demonzdevelopment.onlysleep.fabric.SleepManager;
 import com.demonzdevelopment.onlysleep.fabric.tracker.AfkTracker;
 import com.demonzdevelopment.onlysleep.fabric.tracker.OfflinePlayerTracker;
 import com.demonzdevelopment.onlysleep.fabric.util.LegacyText;
+import com.demonzdevelopment.onlysleep.fabric.util.NightMath;
 import com.demonzdevelopment.onlysleep.fabric.util.UpdateChecker;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -18,25 +22,28 @@ final class CommandActions {
         this.mod = mod;
     }
 
-    void help(CommandSourceStack src) {
-        CommandFeedback.send(src, mod.config().getMessage("help.header", Map.of("cmd", "onlysleep")));
-        CommandFeedback.send(src, mod.config().getMessage("help.reload", Map.of("cmd", "onlysleep")));
-        CommandFeedback.send(src, mod.config().getMessage("help.info", Map.of("cmd", "onlysleep")));
-        CommandFeedback.send(src, mod.config().getMessage("help.status", Map.of("cmd", "onlysleep")));
-        CommandFeedback.send(src, mod.config().getMessage("help.update", Map.of("cmd", "onlysleep")));
-        CommandFeedback.send(src, LegacyText.of("&7/onlysleep set <option> <value> &8- &bChange config"));
-        CommandFeedback.send(src, LegacyText.of("&7/onlysleep get <option> &8- &bView config"));
-        CommandFeedback.send(src, LegacyText.of("&7/onlysleep toggle <option> &8- &bToggle boolean"));
-        CommandFeedback.send(src, LegacyText.of("&7/onlysleep world <enable|disable|list> [world] &8- &bManage disabled worlds"));
-        CommandFeedback.send(src, LegacyText.of("&7/onlysleep gamemode <enable|disable|list> [type] &8- &bManage disabled gamemodes"));
-        CommandFeedback.send(src, LegacyText.of("&7/onlysleep dump [paste] &8- &bCreate debug dump"));
-        CommandFeedback.send(src, mod.config().getMessage("help.help", Map.of("cmd", "onlysleep")));
-        CommandFeedback.send(src, mod.config().getMessage("help.footer", Map.of("cmd", "onlysleep")));
+    void help(CommandSourceStack src, String cmd) {
+        String label = (cmd == null || cmd.isBlank()) ? "onlysleep" : cmd;
+        Map<String, String> ph = Map.of("cmd", label);
+        CommandFeedback.send(src, mod.config().getMessage("help.header", ph));
+        CommandFeedback.send(src, mod.config().getMessage("help.reload", ph));
+        CommandFeedback.send(src, mod.config().getMessage("help.info", ph));
+        CommandFeedback.send(src, mod.config().getMessage("help.status", ph));
+        CommandFeedback.send(src, mod.config().getMessage("help.update", ph));
+        CommandFeedback.send(src, mod.config().getMessage("help.set", ph));
+        CommandFeedback.send(src, mod.config().getMessage("help.get", ph));
+        CommandFeedback.send(src, mod.config().getMessage("help.toggle", ph));
+        CommandFeedback.send(src, mod.config().getMessage("help.world", ph));
+        CommandFeedback.send(src, mod.config().getMessage("help.gamemode", ph));
+        CommandFeedback.send(src, mod.config().getMessage("help.dump", ph));
+        CommandFeedback.send(src, mod.config().getMessage("help.skip", ph));
+        CommandFeedback.send(src, mod.config().getMessage("help.help", ph));
+        CommandFeedback.send(src, mod.config().getMessage("help.footer", ph));
         if (mod.permissions().canConfig(src)) {
             CommandFeedback.send(src, LegacyText.of("&8--- &bSet Options &8---"));
             CommandFeedback.send(src, LegacyText.of("&7percentage &8<0-100> &7skiptype &8<instant|gradual|speed> &7perworld &8<true|false>"));
-            CommandFeedback.send(src, LegacyText.of("&7skipdelay &8<ticks> &7morningtime &8<ticks> &7gradualspeed &8<ticks>"));
-            CommandFeedback.send(src, LegacyText.of("&7clearweather &7clearthunder &7bossbar &7actionbar &7progressbar &7title &7sounds"));
+            CommandFeedback.send(src, LegacyText.of("&7skipdelay &8<ticks> &7morningtime &8<ticks> &7gradualspeed &8<ticks> &7cooldown &8<seconds>"));
+            CommandFeedback.send(src, LegacyText.of("&7clearweather &7clearthunder &7bossbar &7actionbar &7sleeperonly &7progressbar &7title &7sounds"));
         }
     }
 
@@ -106,11 +113,92 @@ final class CommandActions {
         }
 
         CommandFeedback.send(src, LegacyText.of("&8=== &bOnlysleep Status &8==="));
-        CommandFeedback.send(src, LegacyText.of("&7Platform: &bFabric &7" + mod.minecraftVersion()));
+        CommandFeedback.send(src, LegacyText.of("&7Platform: &bFabric"));
+        CommandFeedback.send(src, LegacyText.of("&7Minecraft: &b" + mod.minecraftVersion()));
         CommandFeedback.send(src, LegacyText.of("&7Version: &b" + mod.version()));
-        CommandFeedback.send(src, LegacyText.of("&7Sleep Required: &b" + mod.config().getSleepPercentage() + "%"));
+        CommandFeedback.send(src, LegacyText.of("&7Sleep %: &b" + mod.config().getSleepPercentage() + "%"));
+        CommandFeedback.send(src, LegacyText.of("&7Per-World: &b" + (mod.config().isPerWorldSleep() ? "&aYes" : "&cNo")));
+        CommandFeedback.send(src, LegacyText.of("&7Boss Bar: &b" + (mod.config().isShowBossBar() ? "&aEnabled" : "&cDisabled")));
         CommandFeedback.send(src, LegacyText.of("&7Skip Type: &b" + mod.config().getSkipType()));
+        int afkTimeout = mod.config().getAfkTimeSeconds();
+        CommandFeedback.send(src, LegacyText.of("&7AFK Timeout: &b" + (afkTimeout > 0 ? afkTimeout + "s" : "&cDisabled")));
+        int cooldown = mod.config().getSkipCooldownSeconds();
+        CommandFeedback.send(src, LegacyText.of("&7Skip Cooldown: &b" + (cooldown > 0 ? cooldown + "s" : "&cDisabled")));
+
+        if (mod.server() != null) {
+            if (src.getEntity() instanceof ServerPlayer player) {
+                ServerLevel level = player.level();
+                CommandFeedback.send(src, LegacyText.of("&8--- &bWorld: " + SleepManager.worldKey(level) + " &8---"));
+                sendLevelStatus(src, level);
+            } else {
+                CommandFeedback.send(src, LegacyText.of("&8--- &bWorlds &8---"));
+                for (ServerLevel level : mod.server().getAllLevels()) {
+                    sendLevelStatus(src, level);
+                }
+            }
+        }
         CommandFeedback.send(src, LegacyText.of("&8========================"));
+    }
+
+    private void sendLevelStatus(CommandSourceStack src, ServerLevel level) {
+        String key = SleepManager.worldKey(level);
+        if (!mod.config().isWorldEnabled(key)) {
+            CommandFeedback.send(src, LegacyText.of("&7" + key + "&8: &cDisabled"));
+            return;
+        }
+        int sleeping = mod.sleepManager().getSleepingCount(level);
+        int required = mod.sleepManager().getRequiredSleepingCount(level);
+        int total = mod.sleepManager().getTotalPlayerCount(level);
+        boolean skipping = mod.sleepManager().isSkipScheduled(level);
+        int remainingCooldown = mod.sleepManager().getRemainingCooldownSeconds(level);
+        String state = NightMath.isNight(mod.sleepManager().dayTimeOf(level))
+            ? "Night"
+            : ((level.isRaining() || level.isThundering()) ? "Storm" : "Day");
+        StringBuilder line = new StringBuilder();
+        line.append("&7").append(key)
+            .append("&8: &b").append(sleeping).append("&7/&b").append(required)
+            .append(" &8(Eligible: &7").append(total).append("&8) &7[")
+            .append(state);
+        if (skipping) {
+            line.append(", &aSkipping&7");
+        }
+        if (remainingCooldown > 0) {
+            line.append(", &eCooldown ").append(remainingCooldown).append("s&7");
+        }
+        line.append("]");
+        CommandFeedback.send(src, LegacyText.of(line.toString()));
+    }
+
+    void skip(CommandSourceStack src, String worldArg) {
+        if (!mod.permissions().canSkip(src)) {
+            CommandFeedback.send(src, mod.config().getMessage("command.no-permission"));
+            return;
+        }
+        ServerLevel target = null;
+        if (worldArg != null && !worldArg.isBlank()) {
+            if (mod.server() != null) {
+                for (ServerLevel level : mod.server().getAllLevels()) {
+                    if (SleepManager.worldKey(level).equalsIgnoreCase(worldArg)
+                            || level.dimension().identifier().getPath().equalsIgnoreCase(worldArg)) {
+                        target = level;
+                        break;
+                    }
+                }
+            }
+            if (target == null) {
+                CommandFeedback.send(src, LegacyText.of("&cUnknown world '" + worldArg + "'."));
+                return;
+            }
+        } else {
+            target = src.getLevel();
+        }
+        String key = SleepManager.worldKey(target);
+        if (!mod.config().isWorldEnabled(key)) {
+            CommandFeedback.send(src, mod.config().getMessage("sleep.world-disabled"));
+            return;
+        }
+        mod.sleepManager().forceSkipNight(target);
+        CommandFeedback.send(src, mod.config().getMessage("command.skip-success", Map.of("world", key)));
     }
 
     void update(CommandSourceStack src) {
@@ -129,11 +217,14 @@ final class CommandActions {
 
         checker.checkAsync().thenAccept(result ->
             mod.scheduler().runSync(() -> {
-                if (result.updateAvailable()) {
+                if (result.failed()) {
+                    CommandFeedback.send(src, mod.config().getMessage("update.check-fail"));
+                } else if (result.updateAvailable()) {
                     Map<String, String> ph = new HashMap<>();
                     ph.put("new", result.latestVersion());
                     ph.put("current", mod.version());
                     CommandFeedback.send(src, mod.config().getMessage("update.available", ph));
+                    CommandFeedback.send(src, mod.config().getMessage("update.available-links"));
                 } else {
                     CommandFeedback.send(src, mod.config().getMessage("update.current"));
                 }

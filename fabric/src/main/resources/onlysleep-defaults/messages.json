@@ -5,11 +5,11 @@
     "start-sleep": "&a%player% &eis sleeping... &7(&b%count%&7/&b%required%&7)",
     "enough-sleeping": "&aGood morning! Night skipped by &b%player%",
     "already-day": "&cYou can only sleep during the night or a thunderstorm.",
-    "not-required": "&eNo one needs to sleep right now.",
     "cancelled": "&c%player% &ehas stopped sleeping.",
     "progress-bar": "&bSleeping... &7%bar% &7(&b%count%&7/&b%required%&7)",
     "world-disabled": "&cSleep skipping is disabled in this world.",
-    "already-skipping": "&eThe night is already being skipped!"
+    "already-skipping": "&eThe night is already being skipped!",
+    "cooldown": "&eSleep skip is on cooldown. Try again in &b%seconds%s&e."
   },
 
   "weather": {
@@ -24,6 +24,20 @@
     "no-permission": "&cYou don't have permission to use this command.",
     "reload-success": "&aConfiguration reloaded successfully!",
     "reload-fail": "&cFailed to reload configuration. Check console for errors.",
+    "set-success": "&aSet &b%key% &ato &b%value%&a!",
+    "set-fail": "&cFailed to set %key%: %error%",
+    "get-success": "&7%key% &8= &b%value%",
+    "get-fail": "&cUnknown option '%key%'",
+    "world-enabled": "&aEnabled world &b%world%",
+    "world-disabled": "&cDisabled world &b%world%",
+    "gamemode-enabled": "&aEnabled gamemode &b%gamemode%",
+    "gamemode-disabled": "&cDisabled gamemode &b%gamemode%",
+    "dump-success": "&aDump saved to &b%file% &7(%size% KB)",
+    "dump-fail": "&cFailed to create dump: %error%",
+    "dump-uploading": "&eUploading dump...",
+    "dump-uploaded": "&aDump uploaded: &b%url%",
+    "dump-preview": "&7--- Dump preview ---",
+    "skip-success": "&aSkipped night in &b%world%&a!",
     "info": {
       "header": "&8=== &bOnlysleep v%version% (Fabric) &8===",
       "version": "&7Version: &b%version%",
@@ -60,6 +74,7 @@
     "world": "&7/%cmd% world <enable|disable|list> [world] &8- &bManage disabled worlds",
     "gamemode": "&7/%cmd% gamemode <enable|disable|list> [type] &8- &bManage disabled gamemodes",
     "dump": "&7/%cmd% dump [paste] &8- &bCreate debug dump",
+    "skip": "&7/%cmd% skip [world] &8- &bForce skip night",
     "help": "&7/%cmd% help &8- &bShow this help",
     "footer": "&8========================"
   }

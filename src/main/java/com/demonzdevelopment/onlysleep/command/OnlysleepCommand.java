@@ -14,9 +14,7 @@ import java.util.stream.Collectors;
 
 public class OnlysleepCommand implements CommandExecutor, TabCompleter {
 
-    private final Onlysleep plugin;
-    private final ConfigManager configManager;
-    private static final List<String> SUBCOMMANDS = Arrays.asList("reload", "info", "status", "help", "update", "set", "get", "toggle", "world", "gamemode", "dump");
+    private static final List<String> SUBCOMMANDS = Arrays.asList("reload", "info", "status", "help", "update", "skip", "set", "get", "toggle", "world", "gamemode", "dump");
 
     private final CommandConfigEditor configEditor;
     private final CommandWorldAdmin worldAdmin;
@@ -24,8 +22,6 @@ public class OnlysleepCommand implements CommandExecutor, TabCompleter {
     private final CommandActions actions;
 
     public OnlysleepCommand(Onlysleep plugin, ConfigManager configManager) {
-        this.plugin = plugin;
-        this.configManager = configManager;
         this.configEditor = new CommandConfigEditor(plugin, configManager);
         this.worldAdmin = new CommandWorldAdmin(plugin, configManager);
         this.dumpCommand = new CommandDump(plugin, configManager);
@@ -35,7 +31,7 @@ public class OnlysleepCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0) {
-            actions.help(sender);
+            actions.help(sender, label);
             return true;
         }
 
@@ -50,10 +46,13 @@ public class OnlysleepCommand implements CommandExecutor, TabCompleter {
                 actions.status(sender);
                 break;
             case "help":
-                actions.help(sender);
+                actions.help(sender, label);
                 break;
             case "update":
                 actions.update(sender);
+                break;
+            case "skip":
+                actions.skip(sender, args);
                 break;
             case "set":
                 configEditor.handleSet(sender, args);
@@ -75,7 +74,7 @@ public class OnlysleepCommand implements CommandExecutor, TabCompleter {
                 break;
 
             default:
-                actions.help(sender);
+                actions.help(sender, label);
                 break;
         }
         return true;
@@ -102,6 +101,8 @@ public class OnlysleepCommand implements CommandExecutor, TabCompleter {
                     return CommandWorldAdmin.suggestActions(cur);
                 case "gamemode":
                     return CommandWorldAdmin.suggestActions(cur);
+                case "skip":
+                    return CommandWorldAdmin.suggestWorlds(cur);
                 case "dump":
                     return Arrays.asList("paste").stream().filter(s -> s.startsWith(cur)).collect(Collectors.toList());
             }

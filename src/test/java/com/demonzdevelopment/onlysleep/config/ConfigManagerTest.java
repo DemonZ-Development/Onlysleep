@@ -146,6 +146,7 @@ class ConfigManagerTest {
         assertTrue(configManager.isWorldEnabled("world"));
         assertFalse(configManager.isWorldEnabled("world_nether"), "Should return false for disabled world");
         assertFalse(configManager.isWorldEnabled("world_the_end"), "Should return false for disabled world");
+        assertFalse(configManager.isWorldEnabled("WORLD_NETHER"), "Should treat disabled world names case-insensitively");
     }
 
     @Test

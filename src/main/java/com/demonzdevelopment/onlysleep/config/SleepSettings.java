@@ -15,6 +15,7 @@ final class SleepSettings {
     boolean resetTime;
     boolean perWorldSleep;
     boolean requireAllPlayersOnline;
+    int skipCooldownSeconds;
 
     boolean clearWeather;
     boolean resetWeather;
@@ -44,6 +45,7 @@ final class SleepSettings {
     int titleStay;
     int titleFadeOut;
     boolean showActionBar;
+    boolean actionBarSleeperOnly = true;
 
     boolean playSounds;
     String skipSound;
@@ -64,9 +66,9 @@ final class SleepSettings {
 
     boolean checkForUpdates;
 
-    List<String> disabledWorlds;
+    List<String> disabledWorlds = List.of();
 
-    List<String> disabledGameModes;
+    List<String> disabledGameModes = List.of();
 
     void load(FileConfiguration config) {
 
@@ -76,6 +78,7 @@ final class SleepSettings {
         this.resetTime = config.getBoolean("reset-time", true);
         this.perWorldSleep = config.getBoolean("per-world-sleep", true);
         this.requireAllPlayersOnline = config.getBoolean("require-all-players-online", false);
+        this.skipCooldownSeconds = Math.max(0, config.getInt("skip-cooldown-seconds", 0));
 
         this.clearWeather = config.getBoolean("clear-weather", true);
         this.resetWeather = config.getBoolean("reset-weather", true);
@@ -116,12 +119,13 @@ final class SleepSettings {
         this.titleFadeOut = config.getInt("ui.title.fade-out", 20);
 
         this.showActionBar = config.getBoolean("ui.action-bar.enabled", true);
+        this.actionBarSleeperOnly = config.getBoolean("ui.action-bar.sleeper-only", true);
 
         this.playSounds = config.getBoolean("sounds.enabled", true);
         this.skipSound = config.getString("sounds.skip-sound", "ENTITY_PLAYER_LEVELUP");
         this.skipSoundVolume = (float) config.getDouble("sounds.skip-sound-volume", 1.0);
         this.skipSoundPitch = (float) config.getDouble("sounds.skip-sound-pitch", 1.0);
-        this.nightSound = config.getString("sounds.night-sound", "ENTITY_PLAYER_LEVELUP");
+        this.nightSound = config.getString("sounds.night-sound", "BLOCK_NOTE_BLOCK_PLING");
         this.nightSoundVolume = (float) config.getDouble("sounds.night-sound-volume", 0.5);
         this.nightSoundPitch = (float) config.getDouble("sounds.night-sound-pitch", 1.0);
         this.stormSound = config.getString("sounds.storm-sound", "ENTITY_LIGHTNING_BOLT_THUNDER");

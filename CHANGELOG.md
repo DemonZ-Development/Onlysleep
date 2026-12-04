@@ -4,6 +4,37 @@
 
 ---
 
+## [1.5.0] - 2026-12-04
+
+### Added
+- **Dual-source update checker**: Queries both the DemonZ API (`https://demonz.org/api/projects/onlysleep/updates` with `paper`/`folia`/`fabric` platform awareness) and Modrinth, automatically picking the newest available version across either source
+- **Admin update-on-join alerts**: Players with `onlysleep.update` now receive cached update notifications once per session/version when joining after server startup
+- **`/onlysleep skip [world]` command**: Force-skip the night or clear storms in-game from Paper or Fabric (`onlysleep.skip`, OP default), with world tab-completion
+- **Live `/onlysleep status` telemetry**: Shows `AFK Timeout`, `Skip Cooldown`, and live per-world counts (`sleeping/required`, eligible total, day/night/storm state, skip & cooldown status) with full Paper and Fabric parity
+- **Optional skip cooldown**: Added `skip-cooldown-seconds` (`0` by default) to throttle repeated skips per world, with `sleep.cooldown` feedback
+- **Action-bar audience toggle**: Added `ui.action-bar.sleeper-only` (`true` by default) so servers can optionally broadcast sleep progress bars to everyone in the world
+- **December seasonal egg**: Added `WinterEasterEgg` in `common/` alongside `HalloweenEasterEgg` for December Christmas and New Year countdowns and OP greetings
+- **Fabric API parity**: Added `getMessage`, `getRawMessage`, `getEnoughSleepingDiscordMessage`, and `getCancelledDiscordMessage` to `OnlysleepFabricAPI`
+- **Shared `common/` utilities**: Extracted `VersionComparator`, `ModrinthUpdater`, `PasteUploader`, `SleepMath`, `LegacyCodes`, and `HolidayRunner` across Paper/Folia and Fabric
+
+### Fixed
+- Fixed `/onlysleep get` and `/onlysleep toggle` failing on `countafk`, `excludeafk`, `resetweather`, `resetthunder`, `afktime`, and nested option aliases on Paper and Fabric
+- Fixed `/onlysleep update` reporting "running the latest version" when update checks failed, and included `update.available-links` consistently on Paper and Fabric
+- Fixed `/onlysleep world disable <world>` not cancelling already-scheduled or active night skips in that world, and unified case-insensitive world matching on Paper
+- Wired previously unused `help.*` and `command.*` (`get`, `set-fail`, `world`, `gamemode`, `dump`) message keys into Paper and Fabric command handlers, honoring the invoked command alias for `%cmd%`
+- Updated Discord invite links in startup logs to `https://discord.gg/qkvkEaPryF`
+- Fixed `SleepSettings` fallback for `sounds.night-sound` (`BLOCK_NOTE_BLOCK_PLING`) and eliminated repeated `Class.forName` lookups when CMI is absent
+- Fixed `SleepEffects` skipping action-bar progress formatting when the action bar is disabled, and fixed Fabric bed-enter ordering for ignored creative/disabled game modes
+
+### Removed
+- Removed unused `sleep.not-safe` and `sleep.not-required` message keys, dead `OfflinePlayerTracker.getKnownPlayerCount()`, and unused command/listener fields
+- Removed deprecated `GameRule.PLAYERS_SLEEPING_PERCENTAGE` lookup in `CommandDump`
+
+### Documentation
+- Synced `README.md`, `wiki/` pages, and `marketplace/` listings with `1.5.0` commands, config options, permissions, and API helpers
+
+---
+
 ## [1.4.4] - 2026-10-18
 
 ### Security

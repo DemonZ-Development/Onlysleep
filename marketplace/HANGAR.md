@@ -28,6 +28,7 @@ Onlysleep keeps night skipping simple. One player can skip the night by default,
 - `/onlysleep info` - Show plugin information
 - `/onlysleep status` - Show detailed plugin status
 - `/onlysleep update` - Check for updates
+- `/onlysleep skip [world]` - Force-skip the night or storm
 - `/onlysleep set|get|toggle` - Manage configuration in game
 - `/onlysleep world|gamemode` - Manage excluded worlds and game modes
 - `/onlysleep dump [paste]` - Create a diagnostic dump
@@ -45,6 +46,12 @@ Onlysleep keeps night skipping simple. One player can skip the night by default,
 | `onlysleep.status` | OP | View status |
 | `onlysleep.exempt` | None | Excluded from sleep (operators sleep by default) |
 | `onlysleep.update` | OP | Update alerts |
+| `onlysleep.config` | OP | Read and change configuration in game |
+| `onlysleep.world` | OP | Manage disabled worlds |
+| `onlysleep.gamemode` | OP | Manage disabled game modes |
+| `onlysleep.dump` | OP | Create diagnostic dumps |
+| `onlysleep.skip` | OP | Force-skip the night or storm |
+| `onlysleep.admin` | OP | Alias for all administrative permissions |
 
 ## Installation
 

@@ -64,14 +64,21 @@ public class SleepManager {
     public void onBedEnter(ServerPlayer player) {
         ServerLevel level = player.level();
         if (!config.isWorldEnabled(worldKey(level))) return;
+
+        String gamemode = player.gameMode.getGameModeForPlayer().name();
+        if (config.isGameModeDisabled(gamemode)) return;
+        if (gamemode.equals("CREATIVE") && config.isIgnoreCreativeMode()) return;
+
         if (skip.isSkipScheduled(level)) {
             player.sendSystemMessage(config.getMessage("sleep.already-skipping"));
             return;
         }
 
-        String gamemode = player.gameMode.getGameModeForPlayer().name();
-        if (config.isGameModeDisabled(gamemode)) return;
-        if (gamemode.equals("CREATIVE") && config.isIgnoreCreativeMode()) return;
+        int cooldown = skip.getRemainingCooldownSeconds(level);
+        if (cooldown > 0) {
+            player.sendSystemMessage(config.getMessage("sleep.cooldown", Map.of("seconds", String.valueOf(cooldown))));
+            return;
+        }
 
         sleepingPlayers.computeIfAbsent(level, k -> ConcurrentHashMap.newKeySet()).add(player.getUUID());
 
@@ -203,9 +210,14 @@ public class SleepManager {
         return counts.getTotalPlayerCount(level);
     }
 
+    public int getRemainingCooldownSeconds(ServerLevel level) {
+        return skip.getRemainingCooldownSeconds(level);
+    }
+
     public void cleanupWorld(ServerLevel level) {
         gamerules.restore(level);
         skip.cancelSkip(level);
+        skip.clearCooldown(level);
         sleepingPlayers.remove(level);
     }
 

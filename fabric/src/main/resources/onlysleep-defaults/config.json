@@ -7,6 +7,7 @@
   "reset-time": true,
   "per-world-sleep": true,
   "require-all-players-online": false,
+  "skip-cooldown-seconds": 0,
 
   "clear-weather": true,
   "reset-weather": true,
@@ -25,7 +26,7 @@
   },
 
   "ui": {
-    "action-bar": { "enabled": true },
+    "action-bar": { "enabled": true, "sleeper-only": true },
     "boss-bar": { "enabled": true, "color": "BLUE", "style": "SOLID" },
     "progress-bar": { "enabled": true, "symbol": "\u25a0", "length": 20 },
     "title": {

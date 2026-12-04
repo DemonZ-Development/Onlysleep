@@ -1,5 +1,6 @@
 package com.demonzdevelopment.onlysleep.manager;
 
+import com.demonzdevelopment.onlysleep.common.SleepMath;
 import com.demonzdevelopment.onlysleep.config.ConfigManager;
 import com.demonzdevelopment.onlysleep.util.AfkTracker;
 import com.demonzdevelopment.onlysleep.util.OfflinePlayerTracker;
@@ -16,6 +17,7 @@ final class SleepCounts {
 
     private final ConfigManager configManager;
     private final Map<World, Set<UUID>> sleepingPlayers;
+    private volatile Boolean cmiClassAvailable;
 
     SleepCounts(ConfigManager configManager, Map<World, Set<UUID>> sleepingPlayers) {
         this.configManager = configManager;
@@ -31,12 +33,7 @@ final class SleepCounts {
         }
 
         int total = getTotalPlayerCount(world);
-
-        int percentage = configManager.getSleepPercentage();
-        if (percentage <= 0) return 1;
-        if (percentage >= 100) return Math.max(1, total);
-
-        return Math.max(1, (int) Math.ceil(total * percentage / 100.0));
+        return SleepMath.requiredSleepers(total, configManager.getSleepPercentage());
     }
 
     int getSleepingCount(World world) {
@@ -105,7 +102,7 @@ final class SleepCounts {
             }
         }
 
-        if (configManager.isUseCmiAfk()) {
+        if (configManager.isUseCmiAfk() && hasCmi()) {
             try {
                 Class<?> cmiClass = Class.forName("com.Zrips.CMI.CMI");
                 Object cmi = cmiClass.getMethod("getInstance").invoke(null);
@@ -119,5 +116,21 @@ final class SleepCounts {
         }
 
         return false;
+    }
+
+    private boolean hasCmi() {
+        Boolean cached = cmiClassAvailable;
+        if (cached != null) {
+            return cached;
+        }
+        boolean found;
+        try {
+            Class.forName("com.Zrips.CMI.CMI");
+            found = true;
+        } catch (ClassNotFoundException e) {
+            found = false;
+        }
+        cmiClassAvailable = found;
+        return found;
     }
 }

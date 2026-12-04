@@ -1,6 +1,7 @@
 package com.demonzdevelopment.onlysleep.manager;
 
 import com.demonzdevelopment.onlysleep.Onlysleep;
+import com.demonzdevelopment.onlysleep.common.SleepMath;
 import com.demonzdevelopment.onlysleep.config.ConfigManager;
 import com.demonzdevelopment.onlysleep.util.SchedulerAdapter;
 import com.demonzdevelopment.onlysleep.util.SchedulerAdapter.ScheduledTask;
@@ -30,6 +31,7 @@ final class SkipCoordinator {
     private final Map<World, ScheduledTask> bossBarTasks = new ConcurrentHashMap<>();
     private final Set<World> activeTransitions = ConcurrentHashMap.newKeySet();
     private final Map<World, String> skippingPlayerNames = new ConcurrentHashMap<>();
+    private final Map<World, Long> lastSkipCompletedAt = new ConcurrentHashMap<>();
 
     SkipCoordinator(Onlysleep plugin, ConfigManager configManager, SleepCounts counts,
                     SleepEffects effects, Map<World, Set<UUID>> sleepingPlayers) {
@@ -55,8 +57,8 @@ final class SkipCoordinator {
 
     boolean isSkipCompleting(World world, long targetTime) {
         if (isMorningArrived(world)) return true;
-        long now = world.getTime() % 24000;
-        long remaining = targetTime <= now ? (24000 - now) + targetTime : targetTime - now;
+        long now = world.getTime() % SleepMath.DAY_LENGTH;
+        long remaining = SleepMath.distanceTo(now, targetTime);
         return remaining <= DAWN_COMPLETE_WINDOW_TICKS;
     }
 
@@ -118,6 +120,7 @@ final class SkipCoordinator {
 
     void forceSkipNight(World world) {
         if (world == null) throw new IllegalArgumentException("world cannot be null");
+        cancelSkip(world);
         skipNight(world);
     }
 
@@ -187,6 +190,9 @@ final class SkipCoordinator {
             sleepingPlayers.remove(world);
             skipTasks.remove(world);
             removeBossBar(world);
+            if (configManager.getSkipCooldownSeconds() > 0) {
+                lastSkipCompletedAt.put(world, System.currentTimeMillis());
+            }
         };
 
         String skipType = configManager.getSkipType();
@@ -227,8 +233,12 @@ final class SkipCoordinator {
     }
 
     private boolean isSleeper(Player player) {
-        Set<UUID> players = sleepingPlayers.get(player.getWorld());
-        return players != null && players.contains(player.getUniqueId());
+        if (player == null) return false;
+        World world = player.getWorld();
+        UUID id = player.getUniqueId();
+        if (world == null || id == null) return false;
+        Set<UUID> players = sleepingPlayers.get(world);
+        return players != null && players.contains(id);
     }
 
     String skippingPlayerName(World world) {
@@ -271,6 +281,27 @@ final class SkipCoordinator {
         if (task != null) task.cancel();
     }
 
+    int getRemainingCooldownSeconds(World world) {
+        int cooldown = configManager.getSkipCooldownSeconds();
+        if (cooldown <= 0) {
+            return 0;
+        }
+        Long completedAt = lastSkipCompletedAt.get(world);
+        if (completedAt == null) {
+            return 0;
+        }
+        long remainingMs = (cooldown * 1000L) - (System.currentTimeMillis() - completedAt);
+        if (remainingMs <= 0) {
+            lastSkipCompletedAt.remove(world, completedAt);
+            return 0;
+        }
+        return (int) Math.ceil(remainingMs / 1000.0);
+    }
+
+    void clearCooldown(World world) {
+        lastSkipCompletedAt.remove(world);
+    }
+
     void shutdown() {
         skipTasks.values().forEach(ScheduledTask::cancel);
         skipTasks.clear();
@@ -280,6 +311,7 @@ final class SkipCoordinator {
 
         activeTransitions.clear();
         skippingPlayerNames.clear();
+        lastSkipCompletedAt.clear();
         gradualSkip.clear();
     }
 }

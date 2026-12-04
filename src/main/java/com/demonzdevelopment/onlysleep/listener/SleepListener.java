@@ -1,6 +1,5 @@
 package com.demonzdevelopment.onlysleep.listener;
 
-import com.demonzdevelopment.onlysleep.Onlysleep;
 import com.demonzdevelopment.onlysleep.config.ConfigManager;
 import com.demonzdevelopment.onlysleep.manager.SleepManager;
 import org.bukkit.GameMode;
@@ -16,12 +15,10 @@ import org.bukkit.event.player.PlayerQuitEvent;
 
 public class SleepListener implements Listener {
 
-    private final Onlysleep plugin;
     private final SleepManager sleepManager;
     private final ConfigManager configManager;
 
-    public SleepListener(Onlysleep plugin, SleepManager sleepManager, ConfigManager configManager) {
-        this.plugin = plugin;
+    public SleepListener(SleepManager sleepManager, ConfigManager configManager) {
         this.sleepManager = sleepManager;
         this.configManager = configManager;
     }

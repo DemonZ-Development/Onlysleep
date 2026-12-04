@@ -57,4 +57,9 @@ public class PermissionHandler {
     public boolean canManageGamemode(CommandSourceStack source) {
         return Permissions.check(source, "onlysleep.gamemode", PermissionLevel.byId(2)) || canConfig(source);
     }
+
+    public boolean canSkip(CommandSourceStack source) {
+        return Permissions.check(source, "onlysleep.skip", PermissionLevel.byId(2))
+            || Permissions.check(source, "onlysleep.admin", PermissionLevel.byId(2));
+    }
 }

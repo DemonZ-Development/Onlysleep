@@ -33,12 +33,13 @@ public class OnlysleepCommands {
     public void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         for (String root : new String[]{"onlysleep", "os", "sleep"}) {
             dispatcher.register(LiteralArgumentBuilder.<CommandSourceStack>literal(root)
-                .executes(ctx -> { actions.help(ctx.getSource()); return Command.SINGLE_SUCCESS; })
-                .then(sub("reload"))
-                .then(sub("info"))
-                .then(sub("status"))
-                .then(sub("update"))
-                .then(sub("help"))
+                .executes(ctx -> { actions.help(ctx.getSource(), root); return Command.SINGLE_SUCCESS; })
+                .then(sub("reload", root))
+                .then(sub("info", root))
+                .then(sub("status", root))
+                .then(sub("update", root))
+                .then(skipCommand())
+                .then(sub("help", root))
                 .then(setCommand())
                 .then(getCommand())
                 .then(toggleCommand())
@@ -49,7 +50,7 @@ public class OnlysleepCommands {
         }
     }
 
-    private LiteralArgumentBuilder<CommandSourceStack> sub(String name) {
+    private LiteralArgumentBuilder<CommandSourceStack> sub(String name, String root) {
         return Commands.literal(name)
             .executes(ctx -> {
                 CommandSourceStack src = ctx.getSource();
@@ -58,10 +59,28 @@ public class OnlysleepCommands {
                     case "info" -> actions.info(src);
                     case "status" -> actions.status(src);
                     case "update" -> actions.update(src);
-                    default -> actions.help(src);
+                    default -> actions.help(src, root);
                 }
                 return Command.SINGLE_SUCCESS;
             });
+    }
+
+    private LiteralArgumentBuilder<CommandSourceStack> skipCommand() {
+        return Commands.literal("skip")
+            .executes(ctx -> {
+                actions.skip(ctx.getSource(), null);
+                return Command.SINGLE_SUCCESS;
+            })
+            .then(Commands.argument("world", StringArgumentType.greedyString())
+                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(
+                    mod.server() != null
+                        ? java.util.stream.StreamSupport.stream(mod.server().getAllLevels().spliterator(), false)
+                            .map(SleepManager::worldKey).toList()
+                        : List.of(), b))
+                .executes(ctx -> {
+                    actions.skip(ctx.getSource(), StringArgumentType.getString(ctx, "world"));
+                    return Command.SINGLE_SUCCESS;
+                }));
     }
 
     private LiteralArgumentBuilder<CommandSourceStack> setCommand() {

@@ -48,6 +48,10 @@ public class FabricConfigManager {
         return messages.getMessage(path, placeholders);
     }
 
+    public MutableComponent getRawMessage(String path) {
+        return getRawMessage(path, new HashMap<>());
+    }
+
     public MutableComponent getRawMessage(String path, Map<String, String> placeholders) {
         return messages.getRawMessage(path, placeholders);
     }
@@ -119,6 +123,7 @@ public class FabricConfigManager {
     public boolean isResetTime() { return getBool("reset-time", true); }
     public boolean isPerWorldSleep() { return getBool("per-world-sleep", true); }
     public boolean isRequireAllPlayersOnline() { return getBool("require-all-players-online", false); }
+    public int getSkipCooldownSeconds() { return Math.max(0, getInt("skip-cooldown-seconds", 0)); }
 
     public boolean isClearWeather() { return getBool("clear-weather", true); }
     public boolean isResetWeather() { return getBool("reset-weather", true); }
@@ -145,6 +150,7 @@ public class FabricConfigManager {
     public int getTitleStay() { return getInt("ui.title.stay", 70); }
     public int getTitleFadeOut() { return getInt("ui.title.fade-out", 20); }
     public boolean isShowActionBar() { return getBool("ui.action-bar.enabled", true); }
+    public boolean isActionBarSleeperOnly() { return getBool("ui.action-bar.sleeper-only", true); }
 
     public boolean isPlaySounds() { return getBool("sounds.enabled", true); }
     public String getSkipSound() { return getStringOr("sounds.skip-sound", "minecraft:entity.player.levelup"); }
@@ -221,6 +227,7 @@ public class FabricConfigManager {
 
     public void setPerWorldSleep(boolean v) { setValue("per-world-sleep", v); }
     public void setSkipDelayTicks(int v) { setValue("skip-delay-ticks", v); }
+    public void setSkipCooldownSeconds(int v) { setValue("skip-cooldown-seconds", Math.max(0, v)); }
     public void setMorningTime(int v) { setValue("morning-time", v); }
     public void setResetTime(boolean v) { setValue("reset-time", v); }
     public void setGradualSkipSpeedTicks(int v) { setValue("gradual-skip-speed-ticks", v); }

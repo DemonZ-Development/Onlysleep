@@ -53,6 +53,12 @@ Onlysleep lets your server skip the night without waiting for every player to fi
 | `onlysleep.status` | OP | View status |
 | `onlysleep.exempt` | None | Excluded from sleep (operators sleep by default) |
 | `onlysleep.update` | OP | Update alerts |
+| `onlysleep.config` | OP | Read and change configuration in game |
+| `onlysleep.world` | OP | Manage disabled worlds |
+| `onlysleep.gamemode` | OP | Manage disabled game modes |
+| `onlysleep.dump` | OP | Create diagnostic dumps |
+| `onlysleep.skip` | OP | Force-skip the night or storm |
+| `onlysleep.admin` | OP | Alias for all administrative permissions |
 
 ---
 

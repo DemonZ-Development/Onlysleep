@@ -129,7 +129,7 @@ final class SleepEffects {
     }
 
     void updateActionBar(World world, int current, int total, Predicate<Player> sleeper) {
-        if (!configManager.isShowProgressBar() && !configManager.isShowActionBar()) return;
+        if (!configManager.isShowActionBar()) return;
 
         String bar = "";
         if (configManager.isShowProgressBar()) {
@@ -142,10 +142,13 @@ final class SleepEffects {
             "required", String.valueOf(total)
         ));
 
-        if (!configManager.isShowActionBar()) return;
-
+        boolean sleeperOnly = configManager.isActionBarSleeperOnly();
         for (Player player : world.getPlayers()) {
-            if (!sleeper.test(player)) continue;
+            if (sleeperOnly) {
+                if (!sleeper.test(player)) continue;
+            } else if (player.hasPermission("onlysleep.exempt")) {
+                continue;
+            }
             try {
                 player.sendActionBar(LEGACY.deserialize(actionMsg));
             } catch (NoSuchMethodError | NoClassDefFoundError e) {

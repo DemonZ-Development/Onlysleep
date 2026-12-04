@@ -28,7 +28,7 @@ final class CommandConfigWriter {
         }
         if (args.length < 3) {
             sender.sendMessage(LegacyText.colorize("&cUsage: /onlysleep set <option> <value>"));
-            sender.sendMessage(LegacyText.colorize("&7Options: percentage <0-100>, skiptype <instant|gradual|speed>, perworld <true|false>, skipdelay <ticks>, morningtime <ticks>, resettime <true|false>, gradualspeed <ticks>, clearweather <true|false>, clearthunder <true|false>, bossbar <true|false>, actionbar <true|false>, progressbar <true|false>, title <true|false>, sounds <true|false>, managegamerule <true|false>"));
+            sender.sendMessage(LegacyText.colorize("&7Options: percentage <0-100>, skiptype <instant|gradual|speed>, perworld <true|false>, skipdelay <ticks>, morningtime <ticks>, resettime <true|false>, gradualspeed <ticks>, cooldown <seconds>, clearweather <true|false>, clearthunder <true|false>, bossbar <true|false>, actionbar <true|false>, sleeperonly <true|false>, progressbar <true|false>, title <true|false>, sounds <true|false>, managegamerule <true|false>"));
             sender.sendMessage(LegacyText.colorize("&7Or raw path: /onlysleep set <config.path> <value>  e.g. afk-detection.time-seconds 300"));
             return;
         }
@@ -41,7 +41,7 @@ final class CommandConfigWriter {
         try {
             boolean applied = applySet(key, value);
             if (applied) {
-                plugin.getSleepManager().applyGamerules();
+                if (plugin.getSleepManager() != null) plugin.getSleepManager().applyGamerules();
                 Map<String, String> ph = new HashMap<>();
                 ph.put("key", key);
                 ph.put("value", value);
@@ -49,9 +49,15 @@ final class CommandConfigWriter {
                 plugin.getLogger().info(sender.getName() + " set " + key + " = " + value);
             }
         } catch (IllegalArgumentException e) {
-            sender.sendMessage(LegacyText.colorize("&c" + e.getMessage()));
+            Map<String, String> ph = new HashMap<>();
+            ph.put("key", key);
+            ph.put("error", e.getMessage());
+            sender.sendMessage(configManager.getMessage("command.set-fail", ph));
         } catch (Exception e) {
-            sender.sendMessage(LegacyText.colorize("&cFailed to set value: " + e.getMessage()));
+            Map<String, String> ph = new HashMap<>();
+            ph.put("key", key);
+            ph.put("error", e.getMessage() == null ? "unknown error" : e.getMessage());
+            sender.sendMessage(configManager.getMessage("command.set-fail", ph));
             plugin.getLogger().warning("Failed to set config " + key + ": " + e.getMessage());
         }
     }
@@ -125,6 +131,11 @@ final class CommandConfigWriter {
             case "ui.action-bar.enabled":
                 configManager.setValue("ui.action-bar.enabled", parseBool(value));
                 return true;
+            case "sleeperonly":
+            case "actionbar-sleeper-only":
+            case "ui.action-bar.sleeper-only":
+                configManager.setValue("ui.action-bar.sleeper-only", parseBool(value));
+                return true;
             case "progressbar":
             case "progress-bar":
             case "ui.progress-bar.enabled":
@@ -158,6 +169,11 @@ final class CommandConfigWriter {
             case "excludeafk":
             case "exclude-afk-from-total":
                 configManager.setValue("exclude-afk-from-total", parseBool(value));
+                return true;
+            case "cooldown":
+            case "skipcooldown":
+            case "skip-cooldown-seconds":
+                configManager.setSkipCooldownSeconds(parseNonNegativeInt(value, "cooldown"));
                 return true;
             default:
 

@@ -52,8 +52,9 @@ class UpdateCheckerTest {
 
     @Test
     void updateResult_ErrorResponse_StoresMessage() {
-        UpdateChecker.UpdateResult result = new UpdateChecker.UpdateResult(false, null, "API returned 404");
+        UpdateChecker.UpdateResult result = new UpdateChecker.UpdateResult(false, null, "API returned 404", true);
         assertFalse(result.isUpdateAvailable());
+        assertTrue(result.isFailed());
         assertNull(result.getLatestVersion());
         assertEquals("API returned 404", result.getMessage());
     }

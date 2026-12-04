@@ -105,4 +105,8 @@ final class SleepGamerules {
             access.set(world, original);
         }
     }
+
+    Integer currentValue(World world) {
+        return access.get(world);
+    }
 }

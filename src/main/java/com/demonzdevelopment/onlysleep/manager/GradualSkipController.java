@@ -1,6 +1,7 @@
 package com.demonzdevelopment.onlysleep.manager;
 
 import com.demonzdevelopment.onlysleep.Onlysleep;
+import com.demonzdevelopment.onlysleep.common.SleepMath;
 import com.demonzdevelopment.onlysleep.util.SchedulerAdapter;
 import com.demonzdevelopment.onlysleep.util.SchedulerAdapter.ScheduledTask;
 import org.bukkit.World;
@@ -24,15 +25,7 @@ final class GradualSkipController {
     ScheduledTask schedule(World world, long targetTime, int speed, Runnable onComplete) {
 
         final long startTime = world.getTime();
-
-        final long totalDistance;
-        if (targetTime <= startTime) {
-
-            totalDistance = (24000 - startTime) + targetTime;
-        } else {
-
-            totalDistance = targetTime - startTime;
-        }
+        final long totalDistance = SleepMath.distanceTo(startTime, targetTime);
 
         if (totalDistance <= 0) {
             world.setTime(targetTime);
@@ -40,7 +33,7 @@ final class GradualSkipController {
             return null;
         }
 
-        final int totalSteps = (int) Math.ceil((double) totalDistance / speed);
+        final int totalSteps = SleepMath.gradualSteps(totalDistance, speed);
         totalStepsByWorld.put(world, totalSteps);
 
         final ScheduledTask[] taskHolder = new ScheduledTask[1];
@@ -49,10 +42,8 @@ final class GradualSkipController {
 
         taskHolder[0] = SchedulerAdapter.runTaskTimer(plugin, world, () -> {
 
-            long now = world.getTime() % 24000;
-            long remaining = targetTime <= now
-                ? (24000 - now) + targetTime
-                : targetTime - now;
+            long now = world.getTime() % SleepMath.DAY_LENGTH;
+            long remaining = SleepMath.distanceTo(now, targetTime);
 
             if (covered[0] >= totalDistance) {
                 world.setTime(targetTime);
@@ -75,7 +66,7 @@ final class GradualSkipController {
             }
 
             long step = Math.min(speed, remaining);
-            world.setTime((now + step) % 24000);
+            world.setTime((now + step) % SleepMath.DAY_LENGTH);
             covered[0] += step;
 
             coordinator.updateSleepStatus(world);
