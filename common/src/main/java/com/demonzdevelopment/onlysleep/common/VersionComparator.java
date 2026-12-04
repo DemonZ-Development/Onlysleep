@@ -1,39 +1,67 @@
 package com.demonzdevelopment.onlysleep.common;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 public final class VersionComparator {
-
-    private static final Pattern VERSION_PATTERN = Pattern.compile("(\\d++)\\.(\\d++)\\.(\\d++)");
 
     private VersionComparator() {}
 
     public static int compare(String v1, String v2) {
-        if (v1 == null || v2 == null) {
+        int[] parsed1 = parseSemver(v1);
+        int[] parsed2 = parseSemver(v2);
+        if (parsed1 == null || parsed2 == null) {
             return 0;
         }
-        Matcher m1 = VERSION_PATTERN.matcher(v1);
-        Matcher m2 = VERSION_PATTERN.matcher(v2);
+        if (parsed1[0] != parsed2[0]) return Integer.compare(parsed1[0], parsed2[0]);
+        if (parsed1[1] != parsed2[1]) return Integer.compare(parsed1[1], parsed2[1]);
+        return Integer.compare(parsed1[2], parsed2[2]);
+    }
 
-        if (!m1.find() || !m2.find()) {
-            return 0;
+    private static int[] parseSemver(String value) {
+        if (value == null) {
+            return null;
         }
-
-        try {
-            int major1 = Integer.parseInt(m1.group(1));
-            int minor1 = Integer.parseInt(m1.group(2));
-            int patch1 = Integer.parseInt(m1.group(3));
-
-            int major2 = Integer.parseInt(m2.group(1));
-            int minor2 = Integer.parseInt(m2.group(2));
-            int patch2 = Integer.parseInt(m2.group(3));
-
-            if (major1 != major2) return Integer.compare(major1, major2);
-            if (minor1 != minor2) return Integer.compare(minor1, minor2);
-            return Integer.compare(patch1, patch2);
-        } catch (NumberFormatException e) {
-            return 0;
+        int len = value.length();
+        int i = 0;
+        while (i < len) {
+            if (!isAsciiDigit(value.charAt(i))) {
+                i++;
+                continue;
+            }
+            int majorStart = i;
+            while (i < len && isAsciiDigit(value.charAt(i))) {
+                i++;
+            }
+            int majorEnd = i;
+            if (i + 1 >= len || value.charAt(i) != '.' || !isAsciiDigit(value.charAt(i + 1))) {
+                continue;
+            }
+            i++;
+            int minorStart = i;
+            while (i < len && isAsciiDigit(value.charAt(i))) {
+                i++;
+            }
+            int minorEnd = i;
+            if (i + 1 >= len || value.charAt(i) != '.' || !isAsciiDigit(value.charAt(i + 1))) {
+                continue;
+            }
+            i++;
+            int patchStart = i;
+            while (i < len && isAsciiDigit(value.charAt(i))) {
+                i++;
+            }
+            int patchEnd = i;
+            try {
+                int major = Integer.parseInt(value, majorStart, majorEnd, 10);
+                int minor = Integer.parseInt(value, minorStart, minorEnd, 10);
+                int patch = Integer.parseInt(value, patchStart, patchEnd, 10);
+                return new int[]{major, minor, patch};
+            } catch (NumberFormatException e) {
+                return null;
+            }
         }
+        return null;
+    }
+
+    private static boolean isAsciiDigit(char c) {
+        return c >= '0' && c <= '9';
     }
 }

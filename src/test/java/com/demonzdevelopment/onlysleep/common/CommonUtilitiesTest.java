@@ -13,8 +13,12 @@ class CommonUtilitiesTest {
     void versionComparatorHandlesOrderingAndNulls() {
         assertTrue(VersionComparator.compare("1.4.4", "1.5.0") < 0);
         assertTrue(VersionComparator.compare("1.5.0", "1.4.9") > 0);
+        assertTrue(VersionComparator.compare("v1.4.4-rc1", "onlysleep-1.5.0-mc26.3") < 0);
+        assertTrue(VersionComparator.compare("prefix 1.2 skip 1.4.4", "1.2.x.1.5.0") < 0);
         assertEquals(0, VersionComparator.compare("1.5.0", "1.5.0"));
         assertEquals(0, VersionComparator.compare(null, "1.5.0"));
+        assertEquals(0, VersionComparator.compare("9".repeat(50_000), "1.5.0"));
+        assertEquals(0, VersionComparator.compare("99999999999999999999.1.2", "1.5.0"));
     }
 
     @Test
