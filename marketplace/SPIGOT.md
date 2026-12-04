@@ -35,6 +35,7 @@ Sleep counts are kept per world. A player sleeping in one world will not skip th
 [*][b]/onlysleep info[/b] — Plugin information
 [*][b]/onlysleep status[/b] — Detailed status overview
 [*][b]/onlysleep update[/b] — Check for updates
+[*][b]/onlysleep skip [world][/b] — Force-skip the night or storm
 [*][b]/onlysleep set|get|toggle[/b] — Manage configuration in game
 [*][b]/onlysleep world|gamemode[/b] — Manage excluded worlds and game modes
 [*][b]/onlysleep dump [paste][/b] — Create a diagnostic dump
@@ -72,6 +73,12 @@ Sleep counts are kept per world. A player sleeping in one world will not skip th
 [*][b]onlysleep.status[/b] — View status (OP)
 [*][b]onlysleep.exempt[/b] — Excluded from sleep (None — operators sleep by default)
 [*][b]onlysleep.update[/b] — Update alerts (OP)
+[*][b]onlysleep.config[/b] — Read and change configuration in game (OP)
+[*][b]onlysleep.world[/b] — Manage disabled worlds (OP)
+[*][b]onlysleep.gamemode[/b] — Manage disabled game modes (OP)
+[*][b]onlysleep.dump[/b] — Create diagnostic dumps (OP)
+[*][b]onlysleep.skip[/b] — Force-skip the night or storm (OP)
+[*][b]onlysleep.admin[/b] — Alias for all administrative permissions (OP)
 [/list]
 
 [HR]

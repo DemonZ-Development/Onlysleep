@@ -73,6 +73,7 @@ See the full [`config.yml`](src/main/resources/config.yml) for all options and [
 | `/onlysleep status` | Detailed status | `onlysleep.status` |
 | `/onlysleep reload` | Reload configuration | `onlysleep.reload` |
 | `/onlysleep update` | Check for a newer release | `onlysleep.update` |
+| `/onlysleep skip [world]` | Force-skip the night or storm | `onlysleep.skip` |
 | `/onlysleep set <option> <value>` | Change and persist a config value | `onlysleep.config` |
 | `/onlysleep get <option>` | Read a config value | `onlysleep.status` |
 | `/onlysleep toggle <option>` | Toggle a boolean config value | `onlysleep.config` |
@@ -97,6 +98,7 @@ See the full [`config.yml`](src/main/resources/config.yml) for all options and [
 | `onlysleep.world` | OP | Manage disabled worlds |
 | `onlysleep.gamemode` | OP | Manage disabled game modes |
 | `onlysleep.dump` | OP | Create diagnostic dumps |
+| `onlysleep.skip` | OP | Force-skip the night or storm |
 | `onlysleep.admin` | OP | Alias for every admin permission |
 
 ## PlaceholderAPI

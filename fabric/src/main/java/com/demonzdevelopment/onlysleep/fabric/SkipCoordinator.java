@@ -32,6 +32,7 @@ final class SkipCoordinator {
     private final Map<ServerLevel, TaskScheduler.Task> worldBossBarTasks = new ConcurrentHashMap<>();
     private final Set<ServerLevel> activeTransitions = ConcurrentHashMap.newKeySet();
     private final Map<ServerLevel, String> skippingPlayerNames = new ConcurrentHashMap<>();
+    private final Map<ServerLevel, Long> lastSkipCompletedAt = new ConcurrentHashMap<>();
 
     SkipCoordinator(OnlysleepMod mod, FabricConfigManager config, TaskScheduler scheduler, LevelTime time,
                     SleepCounts counts, SleepEffects effects, Map<ServerLevel, Set<UUID>> sleepingPlayers) {
@@ -112,6 +113,7 @@ final class SkipCoordinator {
 
     void forceSkipNight(ServerLevel level) {
         if (level == null) throw new IllegalArgumentException("level cannot be null");
+        cancelSkip(level);
         skipNight(level);
     }
 
@@ -183,6 +185,9 @@ final class SkipCoordinator {
             sleepingPlayers.remove(level);
             skipTasks.remove(level);
             removeBossBar(level);
+            if (config.getSkipCooldownSeconds() > 0) {
+                lastSkipCompletedAt.put(level, System.currentTimeMillis());
+            }
         };
 
         String skipType = config.getSkipType();
@@ -237,8 +242,12 @@ final class SkipCoordinator {
     }
 
     private boolean isSleeper(ServerPlayer player) {
-        Set<UUID> players = sleepingPlayers.get(player.level());
-        return players != null && players.contains(player.getUUID());
+        if (player == null) return false;
+        ServerLevel level = player.level();
+        UUID id = player.getUUID();
+        if (level == null || id == null) return false;
+        Set<UUID> players = sleepingPlayers.get(level);
+        return players != null && players.contains(id);
     }
 
     int getSleepingCount(ServerLevel level) {
@@ -269,6 +278,27 @@ final class SkipCoordinator {
         if (task != null) task.cancel();
     }
 
+    int getRemainingCooldownSeconds(ServerLevel level) {
+        int cooldown = config.getSkipCooldownSeconds();
+        if (cooldown <= 0) {
+            return 0;
+        }
+        Long completedAt = lastSkipCompletedAt.get(level);
+        if (completedAt == null) {
+            return 0;
+        }
+        long remainingMs = (cooldown * 1000L) - (System.currentTimeMillis() - completedAt);
+        if (remainingMs <= 0) {
+            lastSkipCompletedAt.remove(level, completedAt);
+            return 0;
+        }
+        return (int) Math.ceil(remainingMs / 1000.0);
+    }
+
+    void clearCooldown(ServerLevel level) {
+        lastSkipCompletedAt.remove(level);
+    }
+
     void shutdown() {
         skipTasks.values().forEach(TaskScheduler.Task::cancel);
         skipTasks.clear();
@@ -278,5 +308,6 @@ final class SkipCoordinator {
 
         activeTransitions.clear();
         skippingPlayerNames.clear();
+        lastSkipCompletedAt.clear();
     }
 }

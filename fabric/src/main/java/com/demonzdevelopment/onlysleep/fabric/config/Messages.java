@@ -38,7 +38,7 @@ final class Messages {
             prefix = prefixEl.getAsString();
         }
 
-        String result = prefix + translateAmp(raw);
+        String result = prefix + raw;
         for (Map.Entry<String, String> entry : placeholders.entrySet()) {
             result = result.replace("%" + entry.getKey() + "%", entry.getValue());
         }
@@ -52,23 +52,10 @@ final class Messages {
             return LegacyText.of("\u00a7cMessage not found: " + path);
         }
 
-        String result = translateAmp(raw);
+        String result = raw;
         for (Map.Entry<String, String> entry : placeholders.entrySet()) {
             result = result.replace("%" + entry.getKey() + "%", entry.getValue());
         }
         return LegacyText.of(result);
-    }
-
-    private static String translateAmp(String input) {
-        StringBuilder sb = new StringBuilder(input);
-        for (int i = 0; i < sb.length() - 1; i++) {
-            if (sb.charAt(i) == '&') {
-                char code = Character.toLowerCase(sb.charAt(i + 1));
-                if ("0123456789abcdefklmnor".indexOf(code) >= 0) {
-                    sb.setCharAt(i, '\u00a7');
-                }
-            }
-        }
-        return sb.toString();
     }
 }

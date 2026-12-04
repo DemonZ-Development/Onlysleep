@@ -1,5 +1,6 @@
 package com.demonzdevelopment.onlysleep.fabric.api;
 
+import com.demonzdevelopment.onlysleep.common.LegacyCodes;
 import com.demonzdevelopment.onlysleep.fabric.OnlysleepMod;
 import com.demonzdevelopment.onlysleep.fabric.config.FabricConfigManager;
 import com.demonzdevelopment.onlysleep.fabric.SleepManager;
@@ -47,9 +48,24 @@ public final class OnlysleepFabricAPI {
 
     public static boolean isAvailable() { return OnlysleepMod.getInstance() != null; }
 
+    public static String getMessage(String path, java.util.Map<String, String> placeholders) {
+        return getConfigManager().getMessage(path, placeholders).getString();
+    }
+
+    public static String getMessage(String path) {
+        return getConfigManager().getMessage(path).getString();
+    }
+
+    public static String getRawMessage(String path, java.util.Map<String, String> placeholders) {
+        return getConfigManager().getRawMessage(path, placeholders).getString();
+    }
+
+    public static String getRawMessage(String path) {
+        return getConfigManager().getRawMessage(path).getString();
+    }
+
     public static String stripColor(String msg) {
-        if (msg == null) return null;
-        return msg.replaceAll("(?i)§[0-9a-fk-or]", "").replaceAll("(?i)&[0-9a-fk-or]", "");
+        return LegacyCodes.stripAll(msg);
     }
 
     public static String getDiscordMessage(String path, java.util.Map<String,String> ph) {
@@ -67,5 +83,13 @@ public final class OnlysleepFabricAPI {
         ph.put("count", String.valueOf(getSleepingCount(lvl)));
         ph.put("required", String.valueOf(getRequiredSleepingCount(lvl)));
         return getDiscordMessage("sleep.start-sleep", ph);
+    }
+
+    public static String getEnoughSleepingDiscordMessage(String initiatorName) {
+        return getDiscordMessage("sleep.enough-sleeping", java.util.Map.of("player", initiatorName));
+    }
+
+    public static String getCancelledDiscordMessage(String playerName) {
+        return getDiscordMessage("sleep.cancelled", java.util.Map.of("player", playerName));
     }
 }

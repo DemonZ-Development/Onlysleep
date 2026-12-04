@@ -1,6 +1,7 @@
 package com.demonzdevelopment.onlysleep.config;
 
 import com.demonzdevelopment.onlysleep.Onlysleep;
+import com.demonzdevelopment.onlysleep.common.SleepMath;
 import com.demonzdevelopment.onlysleep.util.LegacyText;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
@@ -57,25 +58,19 @@ public class ConfigManager {
     }
 
     public String buildProgressBar(double current, double max) {
-        if (max <= 0) return "";
-        int completed = (int) Math.round((current / max) * settings.progressBarLength);
-
-        if (completed > settings.progressBarLength) completed = settings.progressBarLength;
-        int remaining = settings.progressBarLength - completed;
-
-        StringBuilder bar = new StringBuilder();
-        bar.append("&a");
-        for (int i = 0; i < completed; i++) bar.append(settings.progressBarSymbol);
-        if (remaining > 0) {
-            bar.append("&7");
-            for (int i = 0; i < remaining; i++) bar.append(settings.progressBarSymbol);
-        }
-
-        return LegacyText.colorize(bar.toString());
+        return LegacyText.colorize(SleepMath.progressBar(current, max, settings.progressBarSymbol, settings.progressBarLength));
     }
 
     public boolean isWorldEnabled(String worldName) {
-        return !settings.disabledWorlds.contains(worldName);
+        if (worldName == null || settings.disabledWorlds == null) {
+            return true;
+        }
+        for (String disabled : settings.disabledWorlds) {
+            if (disabled.equalsIgnoreCase(worldName)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public int getSleepPercentage() { return settings.sleepPercentage; }
@@ -84,6 +79,7 @@ public class ConfigManager {
     public boolean isResetTime() { return settings.resetTime; }
     public boolean isPerWorldSleep() { return settings.perWorldSleep; }
     public boolean isRequireAllPlayersOnline() { return settings.requireAllPlayersOnline; }
+    public int getSkipCooldownSeconds() { return settings.skipCooldownSeconds; }
 
     public boolean isClearWeather() { return settings.clearWeather; }
     public boolean isResetWeather() { return settings.resetWeather; }
@@ -112,6 +108,7 @@ public class ConfigManager {
     public int getTitleStay() { return settings.titleStay; }
     public int getTitleFadeOut() { return settings.titleFadeOut; }
     public boolean isShowActionBar() { return settings.showActionBar; }
+    public boolean isActionBarSleeperOnly() { return settings.actionBarSleeperOnly; }
 
     public boolean isPlaySounds() { return settings.playSounds; }
     public String getSkipSound() { return settings.skipSound; }
@@ -183,6 +180,7 @@ public class ConfigManager {
 
     public void setPerWorldSleep(boolean value) { setValue("per-world-sleep", value); }
     public void setSkipDelayTicks(int value) { setValue("skip-delay-ticks", value); }
+    public void setSkipCooldownSeconds(int value) { setValue("skip-cooldown-seconds", Math.max(0, value)); }
     public void setMorningTime(int value) { setValue("morning-time", value); }
     public void setResetTime(boolean value) { setValue("reset-time", value); }
     public void setGradualSkipSpeedTicks(int value) { setValue("gradual-skip-speed-ticks", value); }

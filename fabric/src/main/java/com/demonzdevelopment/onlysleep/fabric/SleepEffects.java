@@ -142,8 +142,13 @@ final class SleepEffects {
             "required", String.valueOf(total)
         ));
 
+        boolean sleeperOnly = config.isActionBarSleeperOnly();
         for (ServerPlayer player : level.players()) {
-            if (sleeper.test(player)) {
+            if (sleeperOnly) {
+                if (sleeper.test(player)) {
+                    player.sendSystemMessage(actionMsg, true);
+                }
+            } else if (!mod.permissions().isExempt(player)) {
                 player.sendSystemMessage(actionMsg, true);
             }
         }

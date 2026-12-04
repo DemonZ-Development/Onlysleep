@@ -14,9 +14,17 @@ Shows the help page with available commands.
 ```
 === Onlysleep Commands ===
 /onlysleep reload - Reload configuration
-/onlysleep info   - Show plugin information
+/onlysleep info - Show plugin information
 /onlysleep status - Show plugin status
-/onlysleep help   - Show this help
+/onlysleep update - Check for updates
+/onlysleep set <option> <value> - Change config in-game
+/onlysleep get <option> - View config value
+/onlysleep toggle <option> - Toggle boolean option
+/onlysleep world <enable|disable|list> [world] - Manage disabled worlds
+/onlysleep gamemode <enable|disable|list> [type] - Manage disabled gamemodes
+/onlysleep dump [paste] - Create debug dump (add paste to upload)
+/onlysleep skip [world] - Force skip night
+/onlysleep help - Show this help
 ========================
 ```
 
@@ -30,10 +38,10 @@ Displays plugin version information and current settings.
 
 **Output:**
 ```
-=== Onlysleep v1.4.4 ===
-Version: 1.4.4
+=== Onlysleep v1.5.0 ===
+Version: 1.5.0
 Author: Demonz Development
-Status: Enabled | Paper
+Status: Enabled
 Sleep Required: 0%
 Platform: Paper
 --- Links ---
@@ -46,7 +54,7 @@ Platform: Paper
 
 ### `/onlysleep status`
 
-Shows detailed plugin status including platform, version, and all major settings.
+Shows detailed plugin status including platform, version, major settings, and live world sleep counts.
 
 - **Usage:** `/onlysleep status`
 - **Permission:** `onlysleep.status` (default: OP)
@@ -57,11 +65,15 @@ Shows detailed plugin status including platform, version, and all major settings
 === Onlysleep Status ===
 Platform: Paper
 Minecraft: 26.3
-Version: 1.4.4
+Version: 1.5.0
 Sleep %: 0%
 Per-World: Yes
 Boss Bar: Enabled
 Skip Type: instant
+AFK Timeout: 300s
+Skip Cooldown: Disabled
+--- World: world ---
+world: 0/1 (Eligible: 2) [Night]
 ========================
 ```
 
@@ -94,6 +106,7 @@ Failed to reload configuration. Check console for errors.
 | Command | Permission | Purpose |
 | --- | --- | --- |
 | `/onlysleep update` | `onlysleep.update` | Check for a newer release |
+| `/onlysleep skip [world]` | `onlysleep.skip` | Force-skip the night or storm |
 | `/onlysleep set <option> <value>` | `onlysleep.config` | Change and persist a setting |
 | `/onlysleep get <option>` | `onlysleep.status` | Read a setting |
 | `/onlysleep toggle <option>` | `onlysleep.config` | Toggle a boolean setting |
@@ -108,7 +121,7 @@ Failed to reload configuration. Check console for errors.
 The `/onlysleep` command includes tab completion support. Typing `/onlysleep ` and pressing Tab will show available subcommands:
 
 ```
-/onlysleep <reload|info|status|help|update|set|get|toggle|world|gamemode|dump>
+/onlysleep <reload|info|status|help|update|skip|set|get|toggle|world|gamemode|dump>
 ```
 
 ---
@@ -128,6 +141,7 @@ onlysleep.* (OP)
 ├── onlysleep.world (OP)
 ├── onlysleep.gamemode (OP)
 ├── onlysleep.dump (OP)
+├── onlysleep.skip (OP)
 └── onlysleep.admin (OP alias)
 
 onlysleep.exempt (None - operators sleep by default)
@@ -148,6 +162,7 @@ onlysleep.exempt (None - operators sleep by default)
 | `onlysleep.world` | OP | Allows disabled-world management |
 | `onlysleep.gamemode` | OP | Allows disabled-game-mode management |
 | `onlysleep.dump` | OP | Allows diagnostic dump creation |
+| `onlysleep.skip` | OP | Allows force-skipping the night or storm |
 | `onlysleep.admin` | OP | Grants every admin permission above |
 
 ---
@@ -173,7 +188,8 @@ This is useful for:
 Players with this permission receive a direct message when Onlysleep detects a new version is available on startup:
 
 ```
- A new version is available: 1.1.0 (Current: 1.0.0) - /modrinth download
+✨ A new version is available: 1.5.1 (Current: 1.5.0)
+» Download: https://modrinth.com/plugin/onlysleep | https://demonz.org/projects/onlysleep
 ```
 
 ---

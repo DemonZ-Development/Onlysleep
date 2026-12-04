@@ -75,5 +75,8 @@ public final class TaskScheduler {
     public void cancelAll() {
         tasks.forEach(Task::cancel);
         tasks.clear();
+        pending.forEach(Task::cancel);
+        pending.clear();
+        capturing = false;
     }
 }

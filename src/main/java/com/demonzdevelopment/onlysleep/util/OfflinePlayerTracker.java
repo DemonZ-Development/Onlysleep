@@ -61,20 +61,6 @@ public class OfflinePlayerTracker implements Listener {
         lastRefresh.set(0);
     }
 
-    public static int getKnownPlayerCount() {
-        int cached = knownPlayerCount.get();
-        if (cached >= 0) {
-            return cached;
-        }
-
-        refreshAsync();
-        try {
-            return Bukkit.getOnlinePlayers().size();
-        } catch (Exception e) {
-            return 0;
-        }
-    }
-
     public static boolean hasOfflinePlayers() {
         int cached = knownPlayerCount.get();
         if (cached < 0) return true;

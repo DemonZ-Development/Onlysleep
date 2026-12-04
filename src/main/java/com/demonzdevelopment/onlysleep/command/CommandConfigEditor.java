@@ -41,9 +41,9 @@ final class CommandConfigEditor {
         String val = resolveGet(key);
         if (val == null) val = configManager.getValueAsString(key);
         if (val == null) {
-            sender.sendMessage(LegacyText.colorize("&cUnknown option '" + key + "'"));
+            sender.sendMessage(configManager.getMessage("command.get-fail", Map.of("key", key)));
         } else {
-            sender.sendMessage(LegacyText.colorize("&7" + key + " &8= &b" + val));
+            sender.sendMessage(configManager.getMessage("command.get-success", Map.of("key", key, "value", val)));
         }
     }
 
@@ -54,7 +54,7 @@ final class CommandConfigEditor {
         }
         if (args.length < 2) {
             sender.sendMessage(LegacyText.colorize("&cUsage: /onlysleep toggle <option>"));
-            sender.sendMessage(LegacyText.colorize("&7Toggleable: perworld, resettime, clearweather, clearthunder, bossbar, actionbar, progressbar, title, sounds, managegamerule, countafk, excludeafk"));
+            sender.sendMessage(LegacyText.colorize("&7Toggleable: perworld, resettime, clearweather, clearthunder, resetweather, resetthunder, bossbar, actionbar, sleeperonly, progressbar, title, sounds, managegamerule, countafk, excludeafk"));
             return;
         }
         String key = args[1].toLowerCase(Locale.ROOT);
@@ -64,7 +64,7 @@ final class CommandConfigEditor {
             if (raw != null && (raw.equalsIgnoreCase("true") || raw.equalsIgnoreCase("false"))) {
                 boolean next = !Boolean.parseBoolean(raw);
                 configManager.setValue(key, next);
-                plugin.getSleepManager().applyGamerules();
+                if (plugin.getSleepManager() != null) plugin.getSleepManager().applyGamerules();
                 Map<String, String> ph = new HashMap<>();
                 ph.put("key", key);
                 ph.put("value", String.valueOf(next));
@@ -80,7 +80,7 @@ final class CommandConfigEditor {
         }
         boolean next = !Boolean.parseBoolean(current);
         writer.applySet(key, String.valueOf(next));
-        plugin.getSleepManager().applyGamerules();
+        if (plugin.getSleepManager() != null) plugin.getSleepManager().applyGamerules();
         Map<String, String> ph = new HashMap<>();
         ph.put("key", key);
         ph.put("value", String.valueOf(next));
@@ -89,22 +89,52 @@ final class CommandConfigEditor {
 
     private String resolveGet(String key) {
         switch (key) {
-            case "percentage": case "sleep-percentage": return String.valueOf(configManager.getSleepPercentage());
-            case "skiptype": case "skip-type": return configManager.getSkipType();
-            case "perworld": case "per-world-sleep": return String.valueOf(configManager.isPerWorldSleep());
-            case "skipdelay": case "skip-delay-ticks": return String.valueOf(configManager.getSkipDelayTicks());
-            case "morningtime": case "morning-time": return String.valueOf(configManager.getMorningTime());
-            case "resettime": case "reset-time": return String.valueOf(configManager.isResetTime());
-            case "gradualspeed": case "gradual-skip-speed-ticks": return String.valueOf(configManager.getGradualSkipSpeedTicks());
-            case "clearweather": case "clear-weather": return String.valueOf(configManager.isClearWeather());
-            case "clearthunder": case "clear-thunder": return String.valueOf(configManager.isClearThunder());
-            case "bossbar": return String.valueOf(configManager.isShowBossBar());
-            case "actionbar": return String.valueOf(configManager.isShowActionBar());
-            case "progressbar": return String.valueOf(configManager.isShowProgressBar());
-            case "title": return String.valueOf(configManager.isShowTitle());
-            case "sounds": return String.valueOf(configManager.isPlaySounds());
-            case "managegamerule": case "manage-gamerule": return String.valueOf(configManager.isManageGamerule());
-            default: return null;
+            case "percentage": case "sleep-percentage": case "sleep_percentage":
+                return String.valueOf(configManager.getSleepPercentage());
+            case "skiptype": case "skip-type": case "skip_type":
+                return configManager.getSkipType();
+            case "perworld": case "per-world": case "per-world-sleep": case "per_world_sleep":
+                return String.valueOf(configManager.isPerWorldSleep());
+            case "skipdelay": case "skip-delay": case "skip-delay-ticks": case "skip_delay_ticks":
+                return String.valueOf(configManager.getSkipDelayTicks());
+            case "morningtime": case "morning-time": case "morning_time":
+                return String.valueOf(configManager.getMorningTime());
+            case "resettime": case "reset-time": case "reset_time":
+                return String.valueOf(configManager.isResetTime());
+            case "gradualspeed": case "gradual-speed": case "gradual-skip-speed-ticks": case "gradual_skip_speed_ticks":
+                return String.valueOf(configManager.getGradualSkipSpeedTicks());
+            case "clearweather": case "clear-weather":
+                return String.valueOf(configManager.isClearWeather());
+            case "clearthunder": case "clear-thunder":
+                return String.valueOf(configManager.isClearThunder());
+            case "resetweather": case "reset-weather":
+                return String.valueOf(configManager.isResetWeather());
+            case "resetthunder": case "reset-thunder":
+                return String.valueOf(configManager.isResetThunder());
+            case "bossbar": case "boss-bar": case "ui.boss-bar.enabled":
+                return String.valueOf(configManager.isShowBossBar());
+            case "actionbar": case "action-bar": case "ui.action-bar.enabled":
+                return String.valueOf(configManager.isShowActionBar());
+            case "sleeperonly": case "actionbar-sleeper-only": case "ui.action-bar.sleeper-only":
+                return String.valueOf(configManager.isActionBarSleeperOnly());
+            case "progressbar": case "progress-bar": case "ui.progress-bar.enabled":
+                return String.valueOf(configManager.isShowProgressBar());
+            case "title": case "ui.title.enabled":
+                return String.valueOf(configManager.isShowTitle());
+            case "sounds": case "sounds.enabled":
+                return String.valueOf(configManager.isPlaySounds());
+            case "managegamerule": case "manage-gamerule": case "manage_gamerule":
+                return String.valueOf(configManager.isManageGamerule());
+            case "afktime": case "afk-time": case "afk-detection.time-seconds":
+                return String.valueOf(configManager.getAfkTimeSeconds());
+            case "countafk": case "count-afk-as-sleeping":
+                return String.valueOf(configManager.isCountAfkAsSleeping());
+            case "excludeafk": case "exclude-afk-from-total":
+                return String.valueOf(configManager.isExcludeAfkFromTotal());
+            case "cooldown": case "skipcooldown": case "skip-cooldown-seconds":
+                return String.valueOf(configManager.getSkipCooldownSeconds());
+            default:
+                return null;
         }
     }
 }

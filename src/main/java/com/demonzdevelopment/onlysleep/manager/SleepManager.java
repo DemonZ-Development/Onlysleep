@@ -1,6 +1,7 @@
 package com.demonzdevelopment.onlysleep.manager;
 
 import com.demonzdevelopment.onlysleep.Onlysleep;
+import com.demonzdevelopment.onlysleep.common.SleepMath;
 import com.demonzdevelopment.onlysleep.config.ConfigManager;
 import com.demonzdevelopment.onlysleep.util.SchedulerAdapter.ScheduledTask;
 import org.bukkit.Bukkit;
@@ -16,12 +17,12 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class SleepManager {
 
-    public static final long NIGHT_START_TICK = 12542;
+    public static final long NIGHT_START_TICK = SleepMath.NIGHT_START_TICK;
 
-    public static final long NIGHT_END_TICK = 23458;
+    public static final long NIGHT_END_TICK = SleepMath.NIGHT_END_TICK;
 
     public static boolean isNight(long time) {
-        return time >= NIGHT_START_TICK && time <= NIGHT_END_TICK;
+        return SleepMath.isNight(time);
     }
 
     private final ConfigManager configManager;
@@ -60,6 +61,12 @@ public class SleepManager {
         World world = player.getWorld();
 
         if (!configManager.isWorldEnabled(world.getName())) return;
+
+        int cooldown = skip.getRemainingCooldownSeconds(world);
+        if (cooldown > 0) {
+            player.sendMessage(configManager.getMessage("sleep.cooldown", Map.of("seconds", String.valueOf(cooldown))));
+            return;
+        }
 
         sleepingPlayers.computeIfAbsent(world, k -> ConcurrentHashMap.newKeySet()).add(player.getUniqueId());
 
@@ -180,9 +187,14 @@ public class SleepManager {
         return counts.getTotalPlayerCount(world);
     }
 
+    public int getRemainingCooldownSeconds(World world) {
+        return skip.getRemainingCooldownSeconds(world);
+    }
+
     public void cleanupWorld(World world) {
         gamerules.restore(world);
         skip.cancelSkip(world);
+        skip.clearCooldown(world);
         sleepingPlayers.remove(world);
     }
 
@@ -192,8 +204,8 @@ public class SleepManager {
         sleepingPlayers.clear();
     }
 
-    private void clearPhantoms(World world) {
-        effects.clearPhantoms(world);
+    public Integer getSleepingPercentageGamerule(World world) {
+        return gamerules.currentValue(world);
     }
 
     public void forceSkipNight(World world) {
@@ -209,7 +221,7 @@ public class SleepManager {
     }
 
     void clearPhantomsForTest(World world) {
-        clearPhantoms(world);
+        effects.clearPhantoms(world);
     }
 
     ScheduledTask scheduleGradualSkipForTest(World world, long targetTime, int speed, Runnable onComplete) {

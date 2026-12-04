@@ -18,8 +18,8 @@ Get the latest `Onlysleep-*.jar` from one of these sources:
 | Platform | Link |
 |----------|------|
 | **Modrinth** | [https://modrinth.com/plugin/onlysleep](https://modrinth.com/plugin/onlysleep) |
+| **DemonZ** | [https://demonz.org/projects/onlysleep](https://demonz.org/projects/onlysleep) |
 | **Hangar** | [https://hangar.papermc.io/DemonzDevelopment/Onlysleep](https://hangar.papermc.io/DemonzDevelopment/Onlysleep) |
-| **Spigot** | [https://www.spigotmc.org/resources/onlysleep.12345/](https://www.spigotmc.org/resources/onlysleep.12345/) |
 | **GitHub Releases** | [https://github.com/DemonZ-Development/Onlysleep/releases](https://github.com/DemonZ-Development/Onlysleep/releases) |
 
 ### 2. Install the Plugin
@@ -35,8 +35,8 @@ Check the server console for a message like:
 ```
 [Onlysleep] Detected platform: Paper
 [Onlysleep] bStats metrics initialized (ID: 31415)
-[Onlysleep] Onlysleep v1.0.0 by Demonz Development enabled!
-[Onlysleep] Running on Paper 1.21.4
+[Onlysleep] Onlysleep v1.5.0 by Demonz Development enabled!
+[Onlysleep] Running on Paper 26.3
 ```
 
 ### 4. Configure

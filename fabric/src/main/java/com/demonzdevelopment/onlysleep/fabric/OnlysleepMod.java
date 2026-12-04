@@ -8,6 +8,7 @@ import com.demonzdevelopment.onlysleep.fabric.tracker.OfflinePlayerTracker;
 import com.demonzdevelopment.onlysleep.fabric.util.LegacyText;
 import com.demonzdevelopment.onlysleep.fabric.util.UpdateChecker;
 import com.demonzdevelopment.onlysleep.seasonal.HalloweenEasterEgg;
+import com.demonzdevelopment.onlysleep.seasonal.WinterEasterEgg;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -20,6 +21,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.nio.file.Path;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class OnlysleepMod implements ModInitializer {
 
@@ -38,6 +42,9 @@ public class OnlysleepMod implements ModInitializer {
     private UpdateChecker updateChecker;
     private TaskScheduler.Task updateCheckerTask;
     private volatile HalloweenEasterEgg halloween;
+    private volatile WinterEasterEgg winter;
+    private volatile String cachedLatestVersion;
+    private final Set<UUID> notifiedUpdatePlayers = ConcurrentHashMap.newKeySet();
     private long tickCounter = 0;
 
     private volatile MinecraftServer server;
@@ -79,14 +86,21 @@ public class OnlysleepMod implements ModInitializer {
         });
 
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            halloween = new HalloweenEasterEgg("Onlysleep-Fabric", LOGGER::info, () -> server.execute(() ->
-                server.getPlayerList().getPlayers().forEach(this::greetHalloween)));
+            Runnable notifyOps = () -> server.execute(() ->
+                server.getPlayerList().getPlayers().forEach(this::greetSeasonal));
+            halloween = new HalloweenEasterEgg("Onlysleep-Fabric", LOGGER::info, notifyOps);
+            winter = new WinterEasterEgg("Onlysleep-Fabric", LOGGER::info, notifyOps);
             halloween.start();
+            winter.start();
         });
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> greetHalloween(handler.player));
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            greetSeasonal(handler.player);
+            notifyUpdateOnJoin(handler.player);
+        });
 
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             if (halloween != null) halloween.close();
+            if (winter != null) winter.close();
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> shutdown());
 
@@ -101,19 +115,50 @@ public class OnlysleepMod implements ModInitializer {
         }
 
         LOGGER.info("Onlysleep v{} by Demonz Development initialised", version());
-        LOGGER.info("Please consider joining our Discord server! We really need your support to keep Onlysleep alive: https://discord.gg/zCkE44hsBR");
+        LOGGER.info("Please consider joining our Discord server! We really need your support to keep Onlysleep alive: https://discord.gg/qkvkEaPryF");
     }
 
-    private void greetHalloween(net.minecraft.server.level.ServerPlayer player) {
-        HalloweenEasterEgg current = halloween;
-        if (current != null && permissions.isHalloweenRecipient(player)) {
-            current.greetPlayer(player.getUUID(), message -> player.sendSystemMessage(
+    private void greetSeasonal(net.minecraft.server.level.ServerPlayer player) {
+        if (!permissions.isHalloweenRecipient(player)) {
+            return;
+        }
+        HalloweenEasterEgg currentHalloween = halloween;
+        if (currentHalloween != null) {
+            currentHalloween.greetPlayer(player.getUUID(), message -> player.sendSystemMessage(
+                LegacyText.of("[Onlysleep] " + message)));
+        }
+        WinterEasterEgg currentWinter = winter;
+        if (currentWinter != null) {
+            currentWinter.greetPlayer(player.getUUID(), message -> player.sendSystemMessage(
                 LegacyText.of("[Onlysleep] " + message)));
         }
     }
 
+    private void notifyUpdateOnJoin(net.minecraft.server.level.ServerPlayer player) {
+        String latest = cachedLatestVersion;
+        if (latest == null || !configManager.isCheckForUpdates()) {
+            return;
+        }
+        if (!permissions.shouldNotifyUpdates(player)) {
+            return;
+        }
+        if (!notifiedUpdatePlayers.add(player.getUUID())) {
+            return;
+        }
+        sendUpdateNotice(player, latest);
+    }
+
+    private void sendUpdateNotice(net.minecraft.server.level.ServerPlayer player, String latest) {
+        java.util.Map<String, String> ph = new java.util.HashMap<>();
+        ph.put("new", latest);
+        ph.put("current", version());
+        player.sendSystemMessage(configManager.getMessage("update.available", ph));
+        player.sendSystemMessage(configManager.getMessage("update.available-links"));
+    }
+
     private void shutdown() {
         if (halloween != null) halloween.close();
+        if (winter != null) winter.close();
         if (updateCheckerTask != null) {
             updateCheckerTask.cancel();
             updateCheckerTask = null;
@@ -123,6 +168,8 @@ public class OnlysleepMod implements ModInitializer {
         OfflinePlayerTracker.shutdown();
         AfkTracker.shutdown();
         scheduler.cancelAll();
+        notifiedUpdatePlayers.clear();
+        cachedLatestVersion = null;
         server = null;
         instance = null;
         LOGGER.info("Onlysleep v{} disabled", version());
@@ -133,25 +180,30 @@ public class OnlysleepMod implements ModInitializer {
 
         updateChecker.checkAsync().thenAccept(result -> {
             if (result.updateAvailable()) {
-                LOGGER.info("Update available: {} (Current: {})", result.latestVersion(), version());
+                String source = result.source() != null ? " [" + result.source() + "]" : "";
+                LOGGER.info("Update available: {} (Current: {}){}", result.latestVersion(), version(), source);
                 LOGGER.info("Download at: https://modrinth.com/mod/onlysleep");
                 LOGGER.info("Project page: https://demonz.org/projects/onlysleep");
 
                 String latest = result.latestVersion();
                 scheduler.runSync(() -> {
+                    if (!latest.equals(cachedLatestVersion)) {
+                        notifiedUpdatePlayers.clear();
+                        cachedLatestVersion = latest;
+                    }
                     MinecraftServer srv = server;
                     if (srv == null) return;
                     srv.getPlayerList().getPlayers().stream()
                         .filter(p -> permissions.shouldNotifyUpdates(p))
                         .forEach(p -> {
-                            java.util.Map<String, String> ph = new java.util.HashMap<>();
-                            ph.put("new", latest);
-                            ph.put("current", version());
-                            p.sendSystemMessage(
-                                configManager.getMessage("update.available", ph));
+                            notifiedUpdatePlayers.add(p.getUUID());
+                            sendUpdateNotice(p, latest);
                         });
                 });
+            } else if (result.failed()) {
+                LOGGER.warn(result.message());
             } else {
+                cachedLatestVersion = null;
                 LOGGER.info(result.message());
             }
         }).exceptionally(throwable -> {

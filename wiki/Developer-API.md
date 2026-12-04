@@ -14,7 +14,7 @@ Onlysleep provides a public API for other plugins to integrate with. This allows
 
 ```kotlin
 dependencies {
-    compileOnly(files("libs/Onlysleep-1.0.0.jar"))
+    compileOnly(files("libs/Onlysleep-1.5.0.jar"))
 }
 ```
 
@@ -25,9 +25,9 @@ dependencies {
     <dependency>
         <groupId>com.demonzdevelopment</groupId>
         <artifactId>onlysleep</artifactId>
-        <version>1.0.0</version>
+        <version>1.5.0</version>
         <scope>system</scope>
-        <systemPath>${project.basedir}/libs/Onlysleep-1.0.0.jar</systemPath>
+        <systemPath>${project.basedir}/libs/Onlysleep-1.5.0.jar</systemPath>
     </dependency>
 </dependencies>
 ```
@@ -65,7 +65,7 @@ if (OnlysleepAPI.isAvailable()) {
 }
 
 // Or hook style
-OnlysleepAPI.hook(this, api -> getLogger().info("Hooked Onlysleep " + api.getDescription().getVersion()));
+OnlysleepAPI.hook(this, api -> getLogger().info("Hooked Onlysleep " + api.version()));
 ```
 
 ### Legacy: Getting the Plugin Instance
@@ -126,7 +126,7 @@ String bar = config.buildProgressBar(current, max);
 
 // Get formatted messages
 String message = config.getMessage("sleep.enough-sleeping", Map.of(
-    "player", player.getDisplayName()
+    "player", player.getName()
 ));
 ```
 
@@ -145,9 +145,7 @@ boolean isPaper = PlatformAdapter.isPaper();
 boolean isSpigot = PlatformAdapter.isSpigot();
 
 // Version info
-String minecraftVersion = PlatformAdapter.getMinecraftVersion(); // "1.21.4"
-int majorVersion = PlatformAdapter.getMinecraftMajorVersion();   // 21
-String apiVersion = PlatformAdapter.getAPIVersion();             // "1.21.4-R0.1-SNAPSHOT"
+String minecraftVersion = PlatformAdapter.getMinecraftVersion(); // "26.3"
 ```
 
 ### AFK Tracker
@@ -160,9 +158,6 @@ boolean isAfk = AfkTracker.isAfk(player);
 
 // Update a player's activity timestamp (useful for custom triggers)
 AfkTracker.updateActivity(player);
-
-// Remove a player from tracking (e.g., on quit)
-AfkTracker.removePlayer(player);
 ```
 
 ### Update Checker
@@ -283,7 +278,7 @@ name: MyPlugin
 version: 1.0.0
 main: com.example.myplugin.MyPlugin
 softdepend: [Onlysleep]
-api-version: '1.20'
+api-version: '1.21'
 ```
 
 ### 2. Check for Onlysleep at runtime

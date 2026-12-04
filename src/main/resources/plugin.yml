@@ -11,7 +11,7 @@ softdepend: [PlaceholderAPI]
 commands:
   onlysleep:
     description: Main Onlysleep command
-    usage: /<command> <reload|info|status|help|set|get|toggle|world|gamemode|dump>
+    usage: /<command> <reload|info|status|help|update|skip|set|get|toggle|world|gamemode|dump>
     aliases: [os, sleep]
     permission: onlysleep.command
 
@@ -29,6 +29,7 @@ permissions:
       onlysleep.world: true
       onlysleep.gamemode: true
       onlysleep.dump: true
+      onlysleep.skip: true
       onlysleep.admin: true
   onlysleep.info:
     description: Allows viewing plugin information via /onlysleep info
@@ -70,6 +71,10 @@ permissions:
       onlysleep.world: true
       onlysleep.gamemode: true
       onlysleep.dump: true
+      onlysleep.skip: true
   onlysleep.dump:
     description: Allows creating debug dumps
+    default: op
+  onlysleep.skip:
+    description: Allows force-skipping the night or storm
     default: op

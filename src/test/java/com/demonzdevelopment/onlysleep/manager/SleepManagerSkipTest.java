@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 class SleepManagerSkipTest extends SleepManagerTestSupport {
@@ -144,6 +145,87 @@ class SleepManagerSkipTest extends SleepManagerTestSupport {
         try (MockedStatic<Bukkit> bukkit = mockBukkitForTwoPlayers()) {
             sleepManager.skipNightForTest(world);
             verify(world, never()).setThundering(false);
+        }
+    }
+
+    @Test
+    void cooldownBlocksBedEnterUntilClearedOrBypassedByForceSkip() {
+        when(configManager.getSkipType()).thenReturn("instant");
+        lenient().when(configManager.isResetTime()).thenReturn(true);
+        when(configManager.getSkipCooldownSeconds()).thenReturn(60);
+        lenient().when(configManager.isPlaySounds()).thenReturn(false);
+        lenient().when(configManager.isShowTitle()).thenReturn(false);
+        lenient().when(configManager.isShowBossBar()).thenReturn(false);
+
+        try (MockedStatic<Bukkit> bukkit = mockBukkitForTwoPlayers()) {
+            sleepManager.onPlayerBedEnter(player1);
+            sleepManager.skipNightForTest(world);
+
+            assertTrue(sleepManager.getRemainingCooldownSeconds(world) > 0);
+
+            sleepManager.onPlayerBedEnter(player2);
+            assertFalse(sleepManager.isPlayerSleeping(player2));
+            verify(configManager).getMessage(eq("sleep.cooldown"), anyMap());
+
+            sleepManager.forceSkipNight(world);
+            verify(world, times(2)).setTime(0L);
+
+            sleepManager.cleanupWorld(world);
+            assertEquals(0, sleepManager.getRemainingCooldownSeconds(world));
+        }
+    }
+
+    @Test
+    void actionBarAudienceRespectsSleeperOnlySetting() {
+        when(configManager.isShowActionBar()).thenReturn(true);
+        when(configManager.isShowProgressBar()).thenReturn(false);
+        when(configManager.getRawMessage(eq("sleep.progress-bar"), anyMap())).thenReturn("Sleeping 1/2");
+        when(player2.hasPermission("onlysleep.exempt")).thenReturn(false);
+
+        org.bukkit.entity.Player exemptPlayer = mock(org.bukkit.entity.Player.class);
+        when(exemptPlayer.getUniqueId()).thenReturn(java.util.UUID.randomUUID());
+        when(exemptPlayer.getWorld()).thenReturn(world);
+        when(exemptPlayer.hasPermission("onlysleep.exempt")).thenReturn(true);
+        when(world.getPlayers()).thenReturn(java.util.Arrays.asList(player1, player2, exemptPlayer));
+
+        try (MockedStatic<Bukkit> bukkit = mockBukkitForTwoPlayers()) {
+            sleepManager.onPlayerBedEnter(player1);
+
+            when(configManager.isActionBarSleeperOnly()).thenReturn(true);
+            sleepManager.updateSleepStatus(world);
+            verify(player1, times(1)).sendActionBar(any(net.kyori.adventure.text.Component.class));
+            verify(player2, never()).sendActionBar(any(net.kyori.adventure.text.Component.class));
+            verify(exemptPlayer, never()).sendActionBar(any(net.kyori.adventure.text.Component.class));
+
+            when(configManager.isActionBarSleeperOnly()).thenReturn(false);
+            sleepManager.updateSleepStatus(world);
+            verify(player1, times(2)).sendActionBar(any(net.kyori.adventure.text.Component.class));
+            verify(player2, times(1)).sendActionBar(any(net.kyori.adventure.text.Component.class));
+            verify(exemptPlayer, never()).sendActionBar(any(net.kyori.adventure.text.Component.class));
+        }
+    }
+
+    @Test
+    void forceSkipCancelsPendingScheduledSkipTask() {
+        when(configManager.getSkipType()).thenReturn("instant");
+        lenient().when(configManager.isResetTime()).thenReturn(true);
+        lenient().when(configManager.isPlaySounds()).thenReturn(false);
+        lenient().when(configManager.isShowTitle()).thenReturn(false);
+        lenient().when(configManager.isShowBossBar()).thenReturn(false);
+        when(configManager.getSkipDelayTicks()).thenReturn(100);
+
+        org.bukkit.scheduler.BukkitTask scheduledTask = mock(org.bukkit.scheduler.BukkitTask.class);
+        when(scheduler.runTaskLater(any(), any(Runnable.class), anyLong())).thenReturn(scheduledTask);
+
+        try (MockedStatic<Bukkit> bukkit = mockBukkitForTwoPlayers()) {
+            sleepManager.onPlayerBedEnter(player1);
+            assertTrue(sleepManager.isSkipScheduled(world));
+
+            sleepManager.forceSkipNight(world);
+
+            verify(scheduledTask).cancel();
+            verify(world).setTime(0L);
+            assertFalse(sleepManager.isSkipScheduled(world));
         }
     }
 }

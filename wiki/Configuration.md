@@ -9,15 +9,15 @@ Onlysleep's configuration is located at `plugins/Onlysleep/config.yml`. The plug
 ## Sleep Settings
 
 ```yaml
-sleep-percentage: 50
+sleep-percentage: 0
 ```
 
 The percentage of eligible players that need to sleep to skip the night.
 
 | Value | Behavior |
 |-------|----------|
-| `0` | One-player sleep (any single player can skip) |
-| `50` | Half of eligible players (default) |
+| `0` | One-player sleep (default — any single player can skip) |
+| `50` | Half of eligible players |
 | `100` | All eligible players must sleep |
 | Any % | Calculates required count: `ceil(total × percentage / 100)` |
 
@@ -104,6 +104,14 @@ If `true`, all eligible players must be online before sleep counting can begin.
 If any eligible player is offline, the required count is set to `Integer.MAX_VALUE` (effectively preventing skip until all eligible players are online).
 
 > **Performance note:** When enabled, Onlysleep uses an `OfflinePlayerTracker` that caches the offline player count asynchronously to avoid expensive disk I/O on every bed enter.
+
+---
+
+```yaml
+skip-cooldown-seconds: 0
+```
+
+Minimum cooldown in seconds after a night skip completes before another skip can be triggered in that world (`0` = disabled).
 
 ---
 
@@ -203,9 +211,10 @@ The AFK check order is:
 ui:
   action-bar:
     enabled: true
+    sleeper-only: true
 ```
 
-Shows a message in the action bar (above the hotbar) to sleeping players while the night skip is pending.
+Shows a message in the action bar (above the hotbar) while the night skip is pending. When `sleeper-only` is `false`, all non-exempt players in that world see the progress bar instead of only players in bed.
 
 ### Boss Bar
 

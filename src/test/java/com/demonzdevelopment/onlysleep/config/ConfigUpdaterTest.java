@@ -105,4 +105,37 @@ class ConfigUpdaterTest {
         assertEquals(150, resultConfig.getInt("afk-detection.time-seconds"));
         assertEquals(List.of("custom_world"), resultConfig.getStringList("disabled-worlds"));
     }
+
+    @Test
+    void update_MergesBundled150DefaultsOntoExistingConfigs(@TempDir Path tempDir) throws Exception {
+        File configFile = tempDir.resolve("config.yml").toFile();
+        Files.writeString(configFile.toPath(), "sleep-percentage: 25\nui:\n  action-bar:\n    enabled: false\n", StandardCharsets.UTF_8);
+
+        try (var configStream = Files.newInputStream(Path.of("src/main/resources/config.yml"))) {
+            when(plugin.getResource("config.yml")).thenReturn(configStream);
+            ConfigUpdater.update(plugin, "config.yml", configFile);
+        }
+
+        FileConfiguration mergedConfig = YamlConfiguration.loadConfiguration(configFile);
+        assertEquals(25, mergedConfig.getInt("sleep-percentage"));
+        assertFalse(mergedConfig.getBoolean("ui.action-bar.enabled"));
+        assertTrue(mergedConfig.getBoolean("ui.action-bar.sleeper-only"));
+        assertEquals(0, mergedConfig.getInt("skip-cooldown-seconds"));
+
+        File messagesFile = tempDir.resolve("messages.yml").toFile();
+        Files.writeString(messagesFile.toPath(), "prefix: \"&b[Sleep] \"\n", StandardCharsets.UTF_8);
+
+        try (var msgStream = Files.newInputStream(Path.of("src/main/resources/messages.yml"))) {
+            when(plugin.getResource("messages.yml")).thenReturn(msgStream);
+            ConfigUpdater.update(plugin, "messages.yml", messagesFile);
+        }
+
+        FileConfiguration mergedMessages = YamlConfiguration.loadConfiguration(messagesFile);
+        assertEquals("&b[Sleep] ", mergedMessages.getString("prefix"));
+        assertNotNull(mergedMessages.getString("sleep.cooldown"));
+        assertNotNull(mergedMessages.getString("command.skip-success"));
+        assertNotNull(mergedMessages.getString("help.skip"));
+        assertNull(mergedMessages.getString("sleep.not-safe"));
+        assertNull(mergedMessages.getString("sleep.not-required"));
+    }
 }

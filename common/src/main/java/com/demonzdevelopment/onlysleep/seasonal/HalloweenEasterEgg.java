@@ -1,17 +1,10 @@
 package com.demonzdevelopment.onlysleep.seasonal;
 
 import java.time.Clock;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.Month;
-import java.time.ZonedDateTime;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 public final class HalloweenEasterEgg implements AutoCloseable {
@@ -23,103 +16,69 @@ public final class HalloweenEasterEgg implements AutoCloseable {
 
     private static final String GREETING = "&6&lHappy &c&lHalloween&6&l!&r";
 
-    private final Clock clock;
-    private final ScheduledExecutorService executor;
-    private final Consumer<String> console;
-    private final Runnable notifyOperators;
-    private final Set<UUID> greetedPlayers = new HashSet<>();
-    private ScheduledFuture<?> midnightTask;
-    private boolean running;
-    private boolean closed;
-    private int announcedYear = -1;
-    private int greetedYear = -1;
+    private final HolidayRunner runner;
 
     public HalloweenEasterEgg(String name, Consumer<String> console, Runnable notifyOperators) {
-        this(Clock.systemDefaultZone(), Executors.newSingleThreadScheduledExecutor(task -> {
-            Thread thread = new Thread(task, name + "-Halloween");
-            thread.setDaemon(true);
-            return thread;
-        }), console, notifyOperators);
+        this.runner = new HolidayRunner(name + "-Halloween", console, notifyOperators, spec());
     }
 
     HalloweenEasterEgg(Clock clock, ScheduledExecutorService executor,
                       Consumer<String> console, Runnable notifyOperators) {
-        this.clock = clock;
-        this.executor = executor;
-        this.console = console;
-        this.notifyOperators = notifyOperators;
+        this.runner = new HolidayRunner(clock, executor, console, notifyOperators, spec());
     }
 
-    public synchronized void start() {
-        if (running || closed) return;
-        running = true;
-        checkDate(true);
-        executor.scheduleWithFixedDelay(() -> checkDate(false), 7, 7, TimeUnit.HOURS);
-    }
-
-    private synchronized void checkDate(boolean startup) {
-        if (!running) return;
-        LocalDate today = LocalDate.now(clock);
-        if (today.getMonth() == Month.OCTOBER) {
-            int days = 31 - today.getDayOfMonth();
-            if (days == 0) {
-                if (announcedYear != today.getYear()) {
-                    announcedYear = today.getYear();
-                    console.accept(paint("Happy Halloween!"));
-                }
-                try {
-                    notifyOperators.run();
-                } catch (RuntimeException failure) {
-                    console.accept("Could not deliver Halloween greeting: " + failure.getMessage());
-                }
-            } else if (startup) {
-                console.accept(countdownMessage(days));
+    private static HolidayRunner.HolidaySpec spec() {
+        return new HolidayRunner.HolidaySpec() {
+            @Override
+            public boolean isActiveWindow(LocalDate today) {
+                return today.getMonth() == Month.OCTOBER;
             }
-        }
-        scheduleMidnight();
+
+            @Override
+            public LocalDate targetDateFor(LocalDate today) {
+                return LocalDate.of(today.getYear(), Month.OCTOBER, 31);
+            }
+
+            @Override
+            public LocalDate nextOccurrenceAfter(LocalDate today) {
+                LocalDate thisYear = LocalDate.of(today.getYear(), Month.OCTOBER, 31);
+                return today.isBefore(thisYear) ? thisYear : LocalDate.of(today.getYear() + 1, Month.OCTOBER, 31);
+            }
+
+            @Override
+            public String countdownConsole(LocalDate today, int days) {
+                return PURPLE_BOLD + "Halloween in " + RESET
+                    + NUMBER_BOLD + days + (days == 1 ? " day" : " days") + RESET
+                    + PURPLE_BOLD + "!" + RESET;
+            }
+
+            @Override
+            public String dayConsole(LocalDate today) {
+                return ORANGE_BOLD + "Happy Halloween!" + RESET;
+            }
+
+            @Override
+            public String dayChat(LocalDate today) {
+                return GREETING;
+            }
+
+            @Override
+            public String errorPrefix() {
+                return "Could not deliver Halloween greeting: ";
+            }
+        };
     }
 
-    private static String countdownMessage(int days) {
-        return PURPLE_BOLD + "Halloween in " + RESET
-            + NUMBER_BOLD + days + (days == 1 ? " day" : " days") + RESET
-            + PURPLE_BOLD + "!" + RESET;
+    public void start() {
+        runner.start();
     }
 
-    private static String paint(String message) {
-        return ORANGE_BOLD + message + RESET;
-    }
-
-    private void scheduleMidnight() {
-        if (midnightTask != null) midnightTask.cancel(false);
-        ZonedDateTime now = ZonedDateTime.now(clock);
-        ZonedDateTime midnight = LocalDate.of(now.getYear(), Month.OCTOBER, 31)
-            .atStartOfDay(clock.getZone());
-        if (!midnight.isAfter(now)) {
-            midnight = LocalDate.of(now.getYear() + 1, Month.OCTOBER, 31)
-                .atStartOfDay(clock.getZone());
-        }
-        long delay = Math.max(1, Duration.between(now, midnight).toMillis());
-        midnightTask = executor.schedule(() -> checkDate(false), delay, TimeUnit.MILLISECONDS);
-    }
-
-    public synchronized void greetPlayer(UUID playerId, Consumer<String> sendMessage) {
-        if (!running) return;
-        LocalDate today = LocalDate.now(clock);
-        if (today.getMonth() != Month.OCTOBER || today.getDayOfMonth() != 31) return;
-        if (greetedYear != today.getYear()) {
-            greetedYear = today.getYear();
-            greetedPlayers.clear();
-        }
-        if (greetedPlayers.contains(playerId)) return;
-        sendMessage.accept(GREETING);
-        greetedPlayers.add(playerId);
+    public void greetPlayer(UUID playerId, Consumer<String> sendMessage) {
+        runner.greetPlayer(playerId, sendMessage);
     }
 
     @Override
-    public synchronized void close() {
-        running = false;
-        closed = true;
-        executor.shutdownNow();
-        greetedPlayers.clear();
+    public void close() {
+        runner.close();
     }
 }

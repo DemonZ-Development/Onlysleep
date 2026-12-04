@@ -5,6 +5,7 @@ import com.demonzdevelopment.onlysleep.listener.SleepListener;
 import com.demonzdevelopment.onlysleep.manager.SleepManager;
 import com.demonzdevelopment.onlysleep.command.OnlysleepCommand;
 import com.demonzdevelopment.onlysleep.seasonal.HalloweenEasterEgg;
+import com.demonzdevelopment.onlysleep.seasonal.WinterEasterEgg;
 import com.demonzdevelopment.onlysleep.util.AfkTracker;
 import com.demonzdevelopment.onlysleep.util.LegacyText;
 import com.demonzdevelopment.onlysleep.util.OfflinePlayerTracker;
@@ -25,6 +26,9 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class Onlysleep extends JavaPlugin {
 
@@ -35,6 +39,9 @@ public final class Onlysleep extends JavaPlugin {
     private SchedulerAdapter.ScheduledTask updateCheckerTask;
     private PlatformAdapter.ServerPlatform platform;
     private volatile HalloweenEasterEgg halloween;
+    private volatile WinterEasterEgg winter;
+    private volatile String cachedLatestVersion;
+    private final Set<UUID> notifiedUpdatePlayers = ConcurrentHashMap.newKeySet();
 
     @Override
     public void onEnable() {
@@ -48,7 +55,7 @@ public final class Onlysleep extends JavaPlugin {
 
         this.sleepManager = new SleepManager(this, configManager);
 
-        getServer().getPluginManager().registerEvents(new SleepListener(this, sleepManager, configManager), this);
+        getServer().getPluginManager().registerEvents(new SleepListener(sleepManager, configManager), this);
 
         registerWorldLifecycleListener();
 
@@ -81,13 +88,14 @@ public final class Onlysleep extends JavaPlugin {
 
         getLogger().info("Onlysleep v" + version() + " by Demonz Development enabled!");
         getLogger().info("Running on " + platform.getDisplayName() + " " + PlatformAdapter.getMinecraftVersion());
-        getLogger().info("Please consider joining our Discord server! We really need your support to keep Onlysleep alive: https://discord.gg/zCkE44hsBR");
-        initializeHalloween();
+        getLogger().info("Please consider joining our Discord server! We really need your support to keep Onlysleep alive: https://discord.gg/qkvkEaPryF");
+        initializeSeasonal();
     }
 
     @Override
     public void onDisable() {
         if (halloween != null) halloween.close();
+        if (winter != null) winter.close();
         if (updateCheckerTask != null) {
             updateCheckerTask.cancel();
             updateCheckerTask = null;
@@ -98,30 +106,68 @@ public final class Onlysleep extends JavaPlugin {
         }
         OfflinePlayerTracker.shutdown();
         AfkTracker.shutdown();
+        notifiedUpdatePlayers.clear();
+        cachedLatestVersion = null;
         instance = null;
         getLogger().info("Onlysleep v" + version() + " disabled!");
     }
 
-    private void initializeHalloween() {
-        halloween = new HalloweenEasterEgg("Onlysleep", getLogger()::info, () ->
-            SchedulerAdapter.runGlobalTask(this, () -> Bukkit.getOnlinePlayers().forEach(player ->
-                SchedulerAdapter.runPlayerTask(this, player, () -> greetHalloween(player)))));
+    private void initializeSeasonal() {
+        Runnable notifyOps = () -> SchedulerAdapter.runGlobalTask(this, () ->
+            Bukkit.getOnlinePlayers().forEach(player ->
+                SchedulerAdapter.runPlayerTask(this, player, () -> greetSeasonal(player))));
+        halloween = new HalloweenEasterEgg("Onlysleep", getLogger()::info, notifyOps);
+        winter = new WinterEasterEgg("Onlysleep", getLogger()::info, notifyOps);
         getServer().getPluginManager().registerEvents(new Listener() {
             @EventHandler
             public void onJoin(PlayerJoinEvent event) {
-                greetHalloween(event.getPlayer());
+                greetSeasonal(event.getPlayer());
+                notifyUpdateOnJoin(event.getPlayer());
             }
         }, this);
         halloween.start();
+        winter.start();
     }
 
-    private void greetHalloween(org.bukkit.entity.Player player) {
-        HalloweenEasterEgg current = halloween;
-        if (current != null && player.isOnline()
-            && (player.isOp() || player.hasPermission("onlysleep.admin"))) {
-            current.greetPlayer(player.getUniqueId(), message ->
+    private void greetSeasonal(org.bukkit.entity.Player player) {
+        if (!player.isOnline() || (!player.isOp() && !player.hasPermission("onlysleep.admin"))) {
+            return;
+        }
+        HalloweenEasterEgg currentHalloween = halloween;
+        if (currentHalloween != null) {
+            currentHalloween.greetPlayer(player.getUniqueId(), message ->
                 player.sendMessage(LegacyText.colorize("[Onlysleep] " + message)));
         }
+        WinterEasterEgg currentWinter = winter;
+        if (currentWinter != null) {
+            currentWinter.greetPlayer(player.getUniqueId(), message ->
+                player.sendMessage(LegacyText.colorize("[Onlysleep] " + message)));
+        }
+    }
+
+    private void notifyUpdateOnJoin(org.bukkit.entity.Player player) {
+        String latest = cachedLatestVersion;
+        if (latest == null || !configManager.isCheckForUpdates()) {
+            return;
+        }
+        if (!player.hasPermission("onlysleep.update")) {
+            return;
+        }
+        if (!notifiedUpdatePlayers.add(player.getUniqueId())) {
+            return;
+        }
+        SchedulerAdapter.runPlayerTask(this, player, () -> {
+            if (!player.isOnline()) return;
+            sendUpdateNotice(player, latest);
+        });
+    }
+
+    private void sendUpdateNotice(org.bukkit.entity.Player player, String latest) {
+        Map<String, String> placeholders = new HashMap<>();
+        placeholders.put("new", latest);
+        placeholders.put("current", version());
+        player.sendMessage(configManager.getMessage("update.available", placeholders));
+        player.sendMessage(configManager.getMessage("update.available-links"));
     }
 
     private void initializeMetrics() {
@@ -174,27 +220,29 @@ public final class Onlysleep extends JavaPlugin {
 
         updateChecker.checkAsync().thenAccept(result -> {
             if (result.isUpdateAvailable()) {
+                String source = result.getSource() != null ? " [" + result.getSource() + "]" : "";
                 getLogger().info("Update available: " + result.getLatestVersion() +
-                    " (Current: " + version() + ")");
+                    " (Current: " + version() + ")" + source);
                 getLogger().info("Download at: https://modrinth.com/plugin/onlysleep");
                 getLogger().info("Project page: https://demonz.org/projects/onlysleep");
 
                 final String finalNew = result.getLatestVersion();
                 SchedulerAdapter.runGlobalTask(this, () -> {
-                    Map<String, String> placeholders = new HashMap<>();
-                    placeholders.put("new", finalNew);
-                    placeholders.put("current", version());
-
-                    String msg = configManager.getMessage("update.available", placeholders);
-                    String links = configManager.getMessage("update.available-links");
+                    if (!finalNew.equals(cachedLatestVersion)) {
+                        notifiedUpdatePlayers.clear();
+                        cachedLatestVersion = finalNew;
+                    }
                     Bukkit.getOnlinePlayers().stream()
                         .filter(p -> p.hasPermission("onlysleep.update"))
                         .forEach(p -> {
-                            p.sendMessage(msg);
-                            p.sendMessage(links);
+                            notifiedUpdatePlayers.add(p.getUniqueId());
+                            sendUpdateNotice(p, finalNew);
                         });
                 });
+            } else if (result.isFailed()) {
+                getLogger().warning(result.getMessage());
             } else {
+                cachedLatestVersion = null;
                 getLogger().info(result.getMessage());
             }
         }).exceptionally(throwable -> {

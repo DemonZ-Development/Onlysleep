@@ -1,6 +1,7 @@
 package com.demonzdevelopment.onlysleep.command;
 
 import com.demonzdevelopment.onlysleep.Onlysleep;
+import com.demonzdevelopment.onlysleep.common.PasteUploader;
 import com.demonzdevelopment.onlysleep.config.ConfigManager;
 import com.demonzdevelopment.onlysleep.util.AfkTracker;
 import com.demonzdevelopment.onlysleep.util.LegacyText;
@@ -12,13 +13,12 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 
 import java.io.File;
-import java.net.HttpURLConnection;
-import java.net.URI;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+import java.util.Map;
 import java.util.logging.Level;
 
 final class CommandDump {
@@ -83,8 +83,7 @@ final class CommandDump {
                 sb.append("World: ").append(world.getName()).append(" (").append(world.getEnvironment()).append(") enabled=").append(configManager.isWorldEnabled(world.getName())).append("\n");
                 sb.append("  Time: ").append(world.getTime()).append(" isNight=").append(com.demonzdevelopment.onlysleep.manager.SleepManager.isNight(world.getTime())).append(" storm=").append(world.hasStorm()).append(" thunder=").append(world.isThundering()).append("\n");
                 try {
-                    @SuppressWarnings("removal")
-                    Integer gamerule = world.getGameRuleValue(org.bukkit.GameRule.PLAYERS_SLEEPING_PERCENTAGE);
+                    Integer gamerule = plugin.getSleepManager().getSleepingPercentageGamerule(world);
                     sb.append("  Gamerule PLAYERS_SLEEPING_PERCENTAGE: ").append(gamerule).append("\n");
                 } catch (Exception e) { sb.append("  Gamerule: error ").append(e.getMessage()).append("\n"); }
                 sb.append("  Players in world: ").append(world.getPlayers().size()).append(" / global: ").append(Bukkit.getOnlinePlayers().size()).append("\n");
@@ -116,27 +115,31 @@ final class CommandDump {
             }
 
             sb.append("\n--- End Dump ---\n");
-            Files.writeString(dumpFile.toPath(), sb.toString(), StandardCharsets.UTF_8);
-            sender.sendMessage(LegacyText.colorize("&aDump saved to " + dumpFile.getPath()));
+            String content = sb.toString();
+            Files.writeString(dumpFile.toPath(), content, StandardCharsets.UTF_8);
+            String sizeKb = String.format(Locale.ROOT, "%.1f", Math.max(0.1, content.getBytes(StandardCharsets.UTF_8).length / 1024.0));
+            sender.sendMessage(configManager.getMessage("command.dump-success", Map.of(
+                "file", dumpFile.getPath(),
+                "size", sizeKb
+            )));
             plugin.getLogger().info("Dump created: " + dumpFile.getAbsolutePath());
-
 
             if (sender instanceof Player) {
                 if (args.length > 1 && (args[1].equalsIgnoreCase("paste") || args[1].equalsIgnoreCase("upload"))) {
-                    sender.sendMessage(LegacyText.colorize("&eUploading to paste..."));
-                    startPasteUpload(sender, sb.toString());
+                    sender.sendMessage(configManager.getMessage("command.dump-uploading"));
+                    startPasteUpload(sender, content);
                 } else {
                     sender.sendMessage(LegacyText.colorize("&7Run /onlysleep dump paste to also upload to paste.mcsrv.top"));
                 }
             } else {
-
-                sender.sendMessage(LegacyText.colorize("&7--- Dump preview (first 20 lines) ---"));
-                String[] lines = sb.toString().split("\n");
+                sender.sendMessage(configManager.getMessage("command.dump-preview"));
+                String[] lines = content.split("\n");
                 for (int i = 0; i < Math.min(20, lines.length); i++) sender.sendMessage(LegacyText.colorize("&7") + lines[i]);
             }
 
         } catch (Exception e) {
-            sender.sendMessage(LegacyText.colorize("&cDump failed: " + e.getMessage()));
+            String err = e.getMessage() == null ? "unknown error" : e.getMessage();
+            sender.sendMessage(configManager.getMessage("command.dump-fail", Map.of("error", err)));
             plugin.getLogger().log(Level.SEVERE, "Dump failed", e);
         }
     }
@@ -144,49 +147,16 @@ final class CommandDump {
     private void startPasteUpload(CommandSender sender, String content) {
         Thread uploader = new Thread(() -> {
             try {
-                String pasteUrl = uploadToPaste(content);
-                SchedulerAdapter.runGlobalTask(plugin, () -> sender.sendMessage(LegacyText.colorize("&aPaste uploaded: &b" + pasteUrl)));
+                String pasteUrl = PasteUploader.upload(content);
+                SchedulerAdapter.runGlobalTask(plugin, () ->
+                    sender.sendMessage(configManager.getMessage("command.dump-uploaded", Map.of("url", pasteUrl))));
             } catch (Exception ex) {
-                SchedulerAdapter.runGlobalTask(plugin, () -> sender.sendMessage(LegacyText.colorize("&cPaste upload failed: " + ex.getMessage())));
+                String err = ex.getMessage() == null ? "unknown error" : ex.getMessage();
+                SchedulerAdapter.runGlobalTask(plugin, () ->
+                    sender.sendMessage(configManager.getMessage("command.dump-fail", Map.of("error", err))));
             }
         }, "Onlysleep-Paste-Upload");
         uploader.setDaemon(true);
         uploader.start();
-    }
-
-    private String uploadToPaste(String content) throws Exception {
-        URL url = URI.create("https://paste.mcsrv.top/documents").toURL();
-        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-        conn.setRequestMethod("POST");
-        conn.setDoOutput(true);
-        conn.setRequestProperty("Content-Type", "text/plain; charset=utf-8");
-        conn.setConnectTimeout(5000);
-        conn.setReadTimeout(5000);
-        try (java.io.OutputStream os = conn.getOutputStream()) {
-            os.write(content.getBytes(StandardCharsets.UTF_8));
-        }
-        int code = conn.getResponseCode();
-        if (code != 200) throw new java.io.IOException("HTTP " + code);
-        String resp;
-        try (java.io.InputStream is = conn.getInputStream()) { resp = new String(is.readAllBytes(), StandardCharsets.UTF_8); }
-
-        String key = extractJsonStringValue(resp, "\"key\"");
-        if (key == null) throw new java.io.IOException("Unexpected paste response: " + resp);
-        return "https://paste.mcsrv.top/" + key;
-    }
-
-    private static String extractJsonStringValue(String json, String field) {
-        int cursor = json.indexOf(field);
-        if (cursor < 0) return null;
-        cursor += field.length();
-        while (cursor < json.length() && Character.isWhitespace(json.charAt(cursor))) cursor++;
-        if (cursor >= json.length() || json.charAt(cursor) != ':') return null;
-        cursor++;
-        while (cursor < json.length() && Character.isWhitespace(json.charAt(cursor))) cursor++;
-        if (cursor >= json.length() || json.charAt(cursor) != '"') return null;
-        cursor++;
-        int end = json.indexOf('"', cursor);
-        if (end < 0) return null;
-        return json.substring(cursor, end);
     }
 }
