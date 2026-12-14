@@ -38,8 +38,8 @@ Displays plugin version information and current settings.
 
 **Output:**
 ```
-=== Onlysleep v1.5.0 ===
-Version: 1.5.0
+=== Onlysleep v1.5.1 ===
+Version: 1.5.1
 Author: Demonz Development
 Status: Enabled
 Sleep Required: 0%
@@ -64,8 +64,8 @@ Shows detailed plugin status including platform, version, major settings, and li
 ```
 === Onlysleep Status ===
 Platform: Paper
-Minecraft: 26.3
-Version: 1.5.0
+Minecraft: 26.4
+Version: 1.5.1
 Sleep %: 0%
 Per-World: Yes
 Boss Bar: Enabled

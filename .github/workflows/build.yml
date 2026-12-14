@@ -28,6 +28,9 @@ jobs:
           - minecraft: '26.3'
             paper-api: '26.3.build.19-alpha'
             paper-api-jvm: '25'
+          - minecraft: '26.4'
+            paper-api: '26.4.build.67-alpha'
+            paper-api-jvm: '25'
 
     steps:
       - uses: actions/checkout@v7
@@ -45,7 +48,7 @@ jobs:
         run: ./gradlew clean build --no-daemon -PpaperApiVersion=${{ matrix.paper-api }} -PpaperApiJvmVersion=${{ matrix.paper-api-jvm }}
 
       - name: Upload build artifacts
-        if: matrix.minecraft == '26.3'
+        if: matrix.minecraft == '26.4'
         uses: actions/upload-artifact@v7
         with:
           name: Onlysleep

@@ -2,6 +2,14 @@
 
 ---
 
+## [1.5.1] - 2026-12-14
+
+- Added Minecraft 26.4 support on Paper/Folia and Fabric.
+- Bumped Paper API, Fabric API, Fabric Loader, fabric-permissions-api, Fabric Loom, and the Gradle wrapper.
+- Fixed Fabric command suggestions on 26.4 after Mojang removed `SharedSuggestionProvider`.
+
+---
+
 ## [1.5.0] - 2026-12-04
 
 - Dual-source update checker querying both the DemonZ API (`demonz.org/api`) and Modrinth, plus update-on-join notifications for `onlysleep.update` admins.

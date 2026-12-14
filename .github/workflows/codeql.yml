@@ -35,7 +35,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build with Gradle
-        run: ./gradlew clean build --no-daemon -PpaperApiVersion=26.2.build.56-alpha -PpaperApiJvmVersion=25
+        run: ./gradlew clean build --no-daemon -PpaperApiVersion=26.4.build.67-alpha -PpaperApiJvmVersion=25
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3

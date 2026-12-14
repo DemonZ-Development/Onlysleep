@@ -8,11 +8,14 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 
 public class OnlysleepCommands {
 
@@ -72,7 +75,7 @@ public class OnlysleepCommands {
                 return Command.SINGLE_SUCCESS;
             })
             .then(Commands.argument("world", StringArgumentType.greedyString())
-                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(
+                .suggests((ctx, b) -> suggestOptions(
                     mod.server() != null
                         ? java.util.stream.StreamSupport.stream(mod.server().getAllLevels().spliterator(), false)
                             .map(SleepManager::worldKey).toList()
@@ -88,7 +91,7 @@ public class OnlysleepCommands {
             .then(Commands.argument("key", StringArgumentType.word())
                 .suggests(suggest(CommandConfigEditor.SET_KEYS))
                 .then(Commands.argument("value", StringArgumentType.greedyString())
-                    .suggests((ctx, b) -> SharedSuggestionProvider.suggest(
+                    .suggests((ctx, b) -> suggestOptions(
                         CommandConfigEditor.suggestSetValues(StringArgumentType.getString(ctx, "key")), b))
                     .executes(ctx -> {
                         String key = StringArgumentType.getString(ctx, "key");
@@ -129,8 +132,8 @@ public class OnlysleepCommands {
     private LiteralArgumentBuilder<CommandSourceStack> worldCommand() {
         return Commands.literal("world")
             .then(Commands.literal("list").executes(ctx -> { worldAdmin.handleWorld(ctx.getSource(), "list", null); return Command.SINGLE_SUCCESS; }))
-            .then(Commands.literal("enable").then(Commands.argument("world", StringArgumentType.greedyString()).suggests((ctx,b)-> SharedSuggestionProvider.suggest(mod.server()!=null ? java.util.stream.StreamSupport.stream(mod.server().getAllLevels().spliterator(), false).map(l -> SleepManager.worldKey(l)).toList() : List.of(), b)).executes(ctx -> { worldAdmin.handleWorld(ctx.getSource(), "enable", StringArgumentType.getString(ctx, "world")); return Command.SINGLE_SUCCESS; })))
-            .then(Commands.literal("disable").then(Commands.argument("world", StringArgumentType.greedyString()).suggests((ctx,b)-> SharedSuggestionProvider.suggest(mod.server()!=null ? java.util.stream.StreamSupport.stream(mod.server().getAllLevels().spliterator(), false).map(l -> SleepManager.worldKey(l)).toList() : List.of(), b)).executes(ctx -> { worldAdmin.handleWorld(ctx.getSource(), "disable", StringArgumentType.getString(ctx, "world")); return Command.SINGLE_SUCCESS; })));
+            .then(Commands.literal("enable").then(Commands.argument("world", StringArgumentType.greedyString()).suggests((ctx,b)-> suggestOptions(mod.server()!=null ? java.util.stream.StreamSupport.stream(mod.server().getAllLevels().spliterator(), false).map(l -> SleepManager.worldKey(l)).toList() : List.of(), b)).executes(ctx -> { worldAdmin.handleWorld(ctx.getSource(), "enable", StringArgumentType.getString(ctx, "world")); return Command.SINGLE_SUCCESS; })))
+            .then(Commands.literal("disable").then(Commands.argument("world", StringArgumentType.greedyString()).suggests((ctx,b)-> suggestOptions(mod.server()!=null ? java.util.stream.StreamSupport.stream(mod.server().getAllLevels().spliterator(), false).map(l -> SleepManager.worldKey(l)).toList() : List.of(), b)).executes(ctx -> { worldAdmin.handleWorld(ctx.getSource(), "disable", StringArgumentType.getString(ctx, "world")); return Command.SINGLE_SUCCESS; })));
     }
 
     private LiteralArgumentBuilder<CommandSourceStack> gamemodeCommand() {
@@ -148,6 +151,40 @@ public class OnlysleepCommands {
     }
 
     private SuggestionProvider<CommandSourceStack> suggest(List<String> opts) {
-        return (ctx, builder) -> SharedSuggestionProvider.suggest(opts, builder);
+        return (ctx, builder) -> suggestOptions(opts, builder);
+    }
+
+    private static CompletableFuture<Suggestions> suggestOptions(Iterable<String> options, SuggestionsBuilder builder) {
+        String remaining = builder.getRemaining().toLowerCase(Locale.ROOT);
+        for (String option : options) {
+            if (matchesAtWordBoundary(remaining, option.toLowerCase(Locale.ROOT))) {
+                builder.suggest(option);
+            }
+        }
+        return builder.buildFuture();
+    }
+
+    private static boolean matchesAtWordBoundary(String remaining, String option) {
+        int segmentStart = 0;
+        while (true) {
+            if (option.startsWith(remaining, segmentStart)) {
+                return true;
+            }
+            int separator = indexOfSeparator(option, segmentStart);
+            if (separator < 0) {
+                return false;
+            }
+            segmentStart = separator + 1;
+        }
+    }
+
+    private static int indexOfSeparator(String value, int fromIndex) {
+        for (int i = fromIndex; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '.' || c == '_' || c == '/') {
+                return i;
+            }
+        }
+        return -1;
     }
 }
