@@ -3,14 +3,14 @@ plugins {
     id("com.gradleup.shadow") version "9.5.0"
 }
 
-version = "1.5.0"
+version = "1.5.1"
 
 sourceSets.main {
     java.srcDir("common/src/main/java")
 }
 
 val paperApiVersion = providers.gradleProperty("paperApiVersion")
-    .orElse("26.3.build.19-alpha")
+    .orElse("26.4.build.67-alpha")
 val paperApiJvmVersion = providers.gradleProperty("paperApiJvmVersion")
     .map(String::toInt)
     .orElse(25)

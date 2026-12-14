@@ -14,7 +14,7 @@ Onlysleep provides a public API for other plugins to integrate with. This allows
 
 ```kotlin
 dependencies {
-    compileOnly(files("libs/Onlysleep-1.5.0.jar"))
+    compileOnly(files("libs/Onlysleep-1.5.1.jar"))
 }
 ```
 
@@ -25,9 +25,9 @@ dependencies {
     <dependency>
         <groupId>com.demonzdevelopment</groupId>
         <artifactId>onlysleep</artifactId>
-        <version>1.5.0</version>
+        <version>1.5.1</version>
         <scope>system</scope>
-        <systemPath>${project.basedir}/libs/Onlysleep-1.5.0.jar</systemPath>
+        <systemPath>${project.basedir}/libs/Onlysleep-1.5.1.jar</systemPath>
     </dependency>
 </dependencies>
 ```
@@ -145,7 +145,7 @@ boolean isPaper = PlatformAdapter.isPaper();
 boolean isSpigot = PlatformAdapter.isSpigot();
 
 // Version info
-String minecraftVersion = PlatformAdapter.getMinecraftVersion(); // "26.3"
+String minecraftVersion = PlatformAdapter.getMinecraftVersion(); // "26.4"
 ```
 
 ### AFK Tracker

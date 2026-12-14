@@ -4,6 +4,17 @@
 
 ---
 
+## [1.5.1] - 2026-12-14
+
+### Changed
+- Added Minecraft 26.4 support on Paper/Folia and Fabric, with Paper API `26.4.build.67-alpha` and Fabric API `0.169.4+26.4`
+- Bumped Fabric Loader to 0.20.1, fabric-permissions-api to 0.7.2, Fabric Loom to 1.20.2, and the Gradle wrapper to 9.9.4
+
+### Fixed
+- Replaced the removed `SharedSuggestionProvider` helper in Fabric command suggestions with a local matcher that keeps the same case-insensitive, word-boundary filtering on 26.4
+
+---
+
 ## [1.5.0] - 2026-12-04
 
 ### Added

@@ -3,7 +3,7 @@
 ## Requirements
 
 - **Java 25+**
-- **Minecraft 26.3** (Bukkit, Spigot, Paper, Folia, or any compatible server)
+- **Minecraft 26.4** (Bukkit, Spigot, Paper, Folia, or any compatible server)
 - **No other plugins required!** Onlysleep works standalone
 - **[Optional] PlaceholderAPI** for placeholder expansion support
 
@@ -35,8 +35,8 @@ Check the server console for a message like:
 ```
 [Onlysleep] Detected platform: Paper
 [Onlysleep] bStats metrics initialized (ID: 31415)
-[Onlysleep] Onlysleep v1.5.0 by Demonz Development enabled!
-[Onlysleep] Running on Paper 26.3
+[Onlysleep] Onlysleep v1.5.1 by Demonz Development enabled!
+[Onlysleep] Running on Paper 26.4
 ```
 
 ### 4. Configure
@@ -80,7 +80,7 @@ To update Onlysleep:
 ## Troubleshooting
 
 **Problem:** Plugin doesn't load / "Plugin Onlysleep vX has failed to load"
-- Ensure you're running Minecraft 26.3
+- Ensure you're running Minecraft 26.4
 - Check that Java 25+ is installed (run `java -version` on your server)
 - Check the console for specific error messages
 
