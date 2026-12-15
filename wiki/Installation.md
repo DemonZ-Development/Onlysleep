@@ -3,9 +3,9 @@
 ## Requirements
 
 - **Java 25+**
-- **Minecraft 26.4** (Bukkit, Spigot, Paper, Folia, or any compatible server)
-- **No other plugins required!** Onlysleep works standalone
-- **[Optional] PlaceholderAPI** for placeholder expansion support
+- **Paper, Folia, Purpur, Spigot, Bukkit:** Minecraft `26.1.2` - `26.4` (`1.21.x` and older versions are not supported from `1.5.1`)
+- **Fabric (server-side):** Minecraft `26.4`, Fabric Loader `>=0.20.0`, Fabric API `0.169.4+26.4`
+- **Dependencies:** Standalone on Paper/Folia/Spigot (PlaceholderAPI, EssentialsX, and CMI are optional)
 
 ---
 
@@ -19,13 +19,15 @@ Get the latest `Onlysleep-*.jar` from one of these sources:
 |----------|------|
 | **Modrinth** | [https://modrinth.com/plugin/onlysleep](https://modrinth.com/plugin/onlysleep) |
 | **DemonZ** | [https://demonz.org/projects/onlysleep](https://demonz.org/projects/onlysleep) |
-| **Hangar** | [https://hangar.papermc.io/DemonzDevelopment/Onlysleep](https://hangar.papermc.io/DemonzDevelopment/Onlysleep) |
+| **Hangar** | [https://hangar.papermc.io/DemonZ-Development/OnlySleep](https://hangar.papermc.io/DemonZ-Development/OnlySleep) |
+| **CurseForge (Bukkit / Paper)** | [https://www.curseforge.com/minecraft/bukkit-plugins/onlysleep](https://www.curseforge.com/minecraft/bukkit-plugins/onlysleep) |
+| **CurseForge (Fabric)** | [https://www.curseforge.com/minecraft/mc-mods/onlysleep](https://www.curseforge.com/minecraft/mc-mods/onlysleep) |
 | **GitHub Releases** | [https://github.com/DemonZ-Development/Onlysleep/releases](https://github.com/DemonZ-Development/Onlysleep/releases) |
 
-### 2. Install the Plugin
+### 2. Install the Plugin or Mod
 
-1. Stop your server (or use `/reload` — though a full restart is recommended)
-2. Place the downloaded `Onlysleep-*.jar` file into your server's `plugins/` folder
+1. Stop your server (avoid `/reload`; a full restart is safer)
+2. Place `Onlysleep-1.5.1.jar` into `plugins/` (Paper/Folia/Spigot) or place `Onlysleep-Fabric-1.5.1.jar` alongside Fabric API into `mods/` (Fabric `26.4`)
 3. Start your server
 
 ### 3. Verify Installation
@@ -80,7 +82,7 @@ To update Onlysleep:
 ## Troubleshooting
 
 **Problem:** Plugin doesn't load / "Plugin Onlysleep vX has failed to load"
-- Ensure you're running Minecraft 26.4
+- Ensure you're running Minecraft `26.1.2` - `26.4` (Paper/Folia/Spigot) or Minecraft `26.4` (Fabric)
 - Check that Java 25+ is installed (run `java -version` on your server)
 - Check the console for specific error messages
 

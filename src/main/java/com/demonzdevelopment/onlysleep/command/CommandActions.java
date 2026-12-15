@@ -183,11 +183,7 @@ final class CommandActions {
         }
         SleepManager sleepManager = plugin.getSleepManager();
         if (sleepManager != null) {
-            if (PlatformAdapter.isFolia()) {
-                SchedulerAdapter.runGlobalTask(plugin, () -> sleepManager.forceSkipNight(targetWorld));
-            } else {
-                sleepManager.forceSkipNight(targetWorld);
-            }
+            sleepManager.forceSkipNight(targetWorld);
         }
         sender.sendMessage(configManager.getMessage("command.skip-success", Map.of("world", targetWorld.getName())));
     }
@@ -201,7 +197,7 @@ final class CommandActions {
         sender.sendMessage(configManager.getMessage("update.checking"));
         plugin.getUpdateChecker().checkAsync().thenAccept(result -> {
 
-            SchedulerAdapter.runGlobalTask(plugin, () -> {
+            SchedulerAdapter.runCommandReply(plugin, sender, () -> {
                 if (result.isFailed()) {
                     sender.sendMessage(configManager.getMessage("update.check-fail"));
                 } else if (result.isUpdateAvailable()) {
@@ -215,7 +211,7 @@ final class CommandActions {
                 }
             });
         }).exceptionally(throwable -> {
-            SchedulerAdapter.runGlobalTask(plugin, () ->
+            SchedulerAdapter.runCommandReply(plugin, sender, () ->
                 sender.sendMessage(configManager.getMessage("update.check-fail"))
             );
             return null;

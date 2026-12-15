@@ -1,8 +1,15 @@
 package com.demonzdevelopment.onlysleep.manager;
 
+import com.demonzdevelopment.onlysleep.util.PlatformAdapter;
+import io.papermc.paper.threadedregions.scheduler.EntityScheduler;
+import io.papermc.paper.threadedregions.scheduler.GlobalRegionScheduler;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.Bukkit;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
+
+import java.lang.reflect.Field;
+import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -226,6 +233,113 @@ class SleepManagerSkipTest extends SleepManagerTestSupport {
             verify(scheduledTask).cancel();
             verify(world).setTime(0L);
             assertFalse(sleepManager.isSkipScheduled(world));
+        }
+    }
+
+    private static void setFoliaFlag(Boolean value) throws Exception {
+        Field foliaField = PlatformAdapter.class.getDeclaredField("folia");
+        foliaField.setAccessible(true);
+        foliaField.set(null, value);
+        Field platformField = PlatformAdapter.class.getDeclaredField("platform");
+        platformField.setAccessible(true);
+        platformField.set(null, null);
+    }
+
+    @Test
+    void foliaClearPhantomsRoutesThroughEntityScheduler() throws Exception {
+        lenient().when(plugin.isEnabled()).thenReturn(true);
+        org.bukkit.entity.Phantom phantom = mock(org.bukkit.entity.Phantom.class);
+        EntityScheduler playerScheduler = mock(EntityScheduler.class);
+        EntityScheduler phantomScheduler = mock(EntityScheduler.class);
+
+        when(player1.getScheduler()).thenReturn(playerScheduler);
+        when(phantom.getScheduler()).thenReturn(phantomScheduler);
+        when(player1.getNearbyEntities(48.0, 48.0, 48.0)).thenReturn(java.util.List.of(phantom));
+        when(player2.getWorld()).thenReturn(mock(org.bukkit.World.class));
+
+        when(playerScheduler.run(eq(plugin), any(), any())).thenAnswer(inv -> {
+            @SuppressWarnings("unchecked")
+            Consumer<ScheduledTask> consumer = inv.getArgument(1);
+            consumer.accept(mock(ScheduledTask.class));
+            return mock(ScheduledTask.class);
+        });
+        when(phantomScheduler.run(eq(plugin), any(), any())).thenAnswer(inv -> {
+            @SuppressWarnings("unchecked")
+            Consumer<ScheduledTask> consumer = inv.getArgument(1);
+            consumer.accept(mock(ScheduledTask.class));
+            return mock(ScheduledTask.class);
+        });
+
+        try (MockedStatic<Bukkit> bukkit = mockBukkitForTwoPlayers()) {
+            bukkit.when(() -> Bukkit.isOwnedByCurrentRegion(any(org.bukkit.entity.Entity.class))).thenReturn(false);
+            setFoliaFlag(Boolean.TRUE);
+
+            sleepManager.clearPhantomsForTest(world);
+
+            verify(world, never()).getEntitiesByClass(org.bukkit.entity.Phantom.class);
+            verify(playerScheduler).run(eq(plugin), any(), any());
+            verify(phantomScheduler).run(eq(plugin), any(), any());
+            verify(phantom).remove();
+        } finally {
+            setFoliaFlag(null);
+        }
+    }
+
+    @Test
+    void foliaSkipNightDispatchesGlobalWorldStateAndEntityEffects() throws Exception {
+        lenient().when(plugin.isEnabled()).thenReturn(true);
+        GlobalRegionScheduler globalScheduler = mock(GlobalRegionScheduler.class);
+        EntityScheduler p1Scheduler = mock(EntityScheduler.class);
+        EntityScheduler p2Scheduler = mock(EntityScheduler.class);
+
+        when(player1.getScheduler()).thenReturn(p1Scheduler);
+        when(player2.getScheduler()).thenReturn(p2Scheduler);
+        when(configManager.getSkipType()).thenReturn("instant");
+        when(configManager.isResetTime()).thenReturn(true);
+        when(configManager.isClearWeather()).thenReturn(true);
+        when(configManager.isResetWeather()).thenReturn(true);
+        lenient().when(configManager.isClearThunder()).thenReturn(false);
+        lenient().when(configManager.isPlaySounds()).thenReturn(false);
+        lenient().when(configManager.isShowTitle()).thenReturn(false);
+        lenient().when(configManager.isShowBossBar()).thenReturn(false);
+        when(world.hasStorm()).thenReturn(true);
+
+        when(globalScheduler.run(eq(plugin), any())).thenAnswer(inv -> {
+            @SuppressWarnings("unchecked")
+            Consumer<ScheduledTask> consumer = inv.getArgument(1);
+            consumer.accept(mock(ScheduledTask.class));
+            return mock(ScheduledTask.class);
+        });
+        when(p1Scheduler.run(eq(plugin), any(), any())).thenAnswer(inv -> {
+            @SuppressWarnings("unchecked")
+            Consumer<ScheduledTask> consumer = inv.getArgument(1);
+            consumer.accept(mock(ScheduledTask.class));
+            return mock(ScheduledTask.class);
+        });
+        when(p2Scheduler.run(eq(plugin), any(), any())).thenAnswer(inv -> {
+            @SuppressWarnings("unchecked")
+            Consumer<ScheduledTask> consumer = inv.getArgument(1);
+            consumer.accept(mock(ScheduledTask.class));
+            return mock(ScheduledTask.class);
+        });
+
+        try (MockedStatic<Bukkit> bukkit = mockBukkitForTwoPlayers()) {
+            bukkit.when(Bukkit::getGlobalRegionScheduler).thenReturn(globalScheduler);
+            bukkit.when(Bukkit::isGlobalTickThread).thenReturn(false);
+            bukkit.when(() -> Bukkit.isOwnedByCurrentRegion(any(org.bukkit.entity.Entity.class))).thenReturn(false);
+            setFoliaFlag(Boolean.TRUE);
+
+            sleepManager.skipNightForTest(world);
+
+            verify(globalScheduler).run(eq(plugin), any());
+            verify(world).setStorm(false);
+            verify(world).setTime(0L);
+            verify(p1Scheduler).run(eq(plugin), any(), any());
+            verify(p2Scheduler).run(eq(plugin), any(), any());
+            verify(player1, atLeastOnce()).sendMessage(anyString());
+            verify(player2, atLeastOnce()).sendMessage(anyString());
+        } finally {
+            setFoliaFlag(null);
         }
     }
 }

@@ -30,7 +30,9 @@
 ## External Links
 
 - [Modrinth](https://modrinth.com/plugin/onlysleep)
-- [Hangar](https://hangar.papermc.io/DemonzDevelopment/Onlysleep)
+- [Hangar](https://hangar.papermc.io/DemonZ-Development/OnlySleep)
+- [CurseForge (Bukkit / Paper)](https://www.curseforge.com/minecraft/bukkit-plugins/onlysleep)
+- [CurseForge (Fabric)](https://www.curseforge.com/minecraft/mc-mods/onlysleep)
 - [GitHub](https://github.com/DemonZ-Development/Onlysleep)
 - [Discord](https://discord.gg/qkvkEaPryF)
 - [bStats](https://bstats.org/plugin/bukkit/OnlySleep/31415)

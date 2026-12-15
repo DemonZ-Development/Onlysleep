@@ -39,7 +39,7 @@ public class SleepManager {
 
     SleepManager(Onlysleep plugin, ConfigManager configManager, SleepGamerules.GameruleAccess gameruleAccess) {
         this.configManager = configManager;
-        this.gamerules = new SleepGamerules(configManager, gameruleAccess);
+        this.gamerules = new SleepGamerules(plugin, configManager, gameruleAccess);
         this.counts = new SleepCounts(configManager, sleepingPlayers);
         this.effects = new SleepEffects(plugin, configManager);
         this.skip = new SkipCoordinator(plugin, configManager, counts, effects, sleepingPlayers);
@@ -92,9 +92,7 @@ public class SleepManager {
         placeholders.put("required", String.valueOf(getRequiredSleepingCount(world)));
 
         String message = configManager.getMessage("sleep.start-sleep", placeholders);
-        for (Player p : world.getPlayers()) {
-            p.sendMessage(message);
-        }
+        effects.broadcastMessage(world, message);
 
         if (configManager.isPlaySounds()) {
             effects.playSound(world, configManager.getNightSound(),
@@ -144,9 +142,7 @@ public class SleepManager {
             Map<String, String> placeholders = new HashMap<>();
             placeholders.put("player", SleepEffects.displayName(player));
             String message = configManager.getMessage("sleep.cancelled", placeholders);
-            for (Player p : world.getPlayers()) {
-                p.sendMessage(message);
-            }
+            effects.broadcastMessage(world, message);
         }
 
         try {

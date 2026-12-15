@@ -90,7 +90,7 @@ final class SkipCoordinator {
             effects.showBossBar(world, playerName);
         }
         if (configManager.isShowBossBar() || configManager.isShowActionBar()) {
-            ScheduledTask uiTask = SchedulerAdapter.runTaskTimer(plugin, world, () -> {
+            ScheduledTask uiTask = SchedulerAdapter.runGlobalTaskTimer(plugin, () -> {
                 if (!skipTasks.containsKey(world)) {
                     removeBossBar(world);
                     return;
@@ -100,9 +100,7 @@ final class SkipCoordinator {
             bossBarTasks.put(world, uiTask);
         }
 
-        ScheduledTask task = SchedulerAdapter.runTaskLater(plugin, world, () -> {
-            skipNight(world);
-        }, delay);
+        ScheduledTask task = SchedulerAdapter.runGlobalTaskLater(plugin, () -> skipNight(world), delay);
 
         skipTasks.put(world, task);
     }
@@ -121,11 +119,17 @@ final class SkipCoordinator {
     void forceSkipNight(World world) {
         if (world == null) throw new IllegalArgumentException("world cannot be null");
         cancelSkip(world);
-        skipNight(world);
+        SchedulerAdapter.executeGlobal(plugin, () -> {
+            cancelSkip(world);
+            skipNight(world);
+        });
     }
 
     void skipNight(World world) {
+        SchedulerAdapter.executeGlobal(plugin, () -> performSkipNight(world));
+    }
 
+    private void performSkipNight(World world) {
         try {
             Player initiator = null;
             Set<UUID> sleeping = sleepingPlayers.get(world);
@@ -183,9 +187,7 @@ final class SkipCoordinator {
                 effects.showSkipTitle(world, playerName);
             }
 
-            SchedulerAdapter.runGlobalTask(plugin, () ->
-                effects.broadcastSkipMessages(world, playerName, weatherWasCleared)
-            );
+            effects.broadcastSkipMessages(world, playerName, weatherWasCleared);
 
             sleepingPlayers.remove(world);
             skipTasks.remove(world);

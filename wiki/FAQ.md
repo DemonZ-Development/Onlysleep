@@ -90,8 +90,8 @@ It's **not recommended** to use Onlysleep alongside other sleep plugins. They wi
 **Symptoms:** Plugin jar loads but fails with a red error in console.
 
 **Causes & Solutions:**
-1. **Unsupported Minecraft version** — the current Onlysleep release supports Minecraft 26.4
-2. **Incompatible Java version** — the current release requires Java 25+
+1. **Unsupported Minecraft version:** Onlysleep `1.5.1` supports `26.1.2` - `26.4` on Paper/Folia/Spigot and `26.4` on Fabric (`1.21.x` and older versions are unsupported on `1.5.x`)
+2. **Incompatible Java version:** Onlysleep `1.5.1` requires Java 25+
 3. **Corrupted jar file** — Re-download the jar file
 4. **Missing dependencies** — Onlysleep has no hard dependencies, but ensure you're running a supported server software
 
@@ -169,4 +169,4 @@ If you encounter a bug:
 - Check the [Configuration Reference](Configuration) for all available settings
 - Review the [Commands & Permissions](Commands-and-Permissions) to ensure proper setup
 - Join the [Discord](https://discord.gg/qkvkEaPryF) for community support
-- Open a [GitHub Issue](https://github.com/DemonzDevelopment/Onlysleep/issues)
+- Open a [GitHub Issue](https://github.com/DemonZ-Development/Onlysleep/issues)

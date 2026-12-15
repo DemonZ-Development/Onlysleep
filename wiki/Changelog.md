@@ -2,13 +2,14 @@
 
 ---
 
-## [1.5.1] - 2026-12-15
+## [1.5.1] - 2026-12-16
 
-- Added Minecraft 26.4 support on Paper/Folia and Fabric.
+- Added Minecraft 26.4 support on Paper/Folia and Fabric (`26.1.2` - `26.4` on Paper/Folia/Spigot, `26.4` on Fabric, Java 25+; `1.21.x` unsupported on `1.5.x`).
 - Bumped Paper API, Fabric API, Fabric Loader, fabric-permissions-api, Fabric Loom, and the Gradle wrapper.
 - Fixed Fabric command registration on 26.4 by moving to the vanilla `StringArgument` and server-only suggestion APIs.
 - Paper status now reports `26.4` instead of `26.4.build.70`.
-- Fixed Folia task scheduling (region/global schedulers, no unsafe Bukkit fallback) and Minecraft-version filtering in update checks.
+- Completed Folia region/global/entity scheduler routing and shutdown gamerule safety, plus Minecraft-version filtering in update checks.
+- Updated brand assets, README, marketplace listings, and wiki docs.
 
 ---
 

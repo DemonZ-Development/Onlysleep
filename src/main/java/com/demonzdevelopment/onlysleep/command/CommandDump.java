@@ -3,6 +3,7 @@ package com.demonzdevelopment.onlysleep.command;
 import com.demonzdevelopment.onlysleep.Onlysleep;
 import com.demonzdevelopment.onlysleep.common.PasteUploader;
 import com.demonzdevelopment.onlysleep.config.ConfigManager;
+import com.demonzdevelopment.onlysleep.manager.SleepEffects;
 import com.demonzdevelopment.onlysleep.util.AfkTracker;
 import com.demonzdevelopment.onlysleep.util.LegacyText;
 import com.demonzdevelopment.onlysleep.util.PlatformAdapter;
@@ -86,7 +87,7 @@ final class CommandDump {
                     Integer gamerule = plugin.getSleepManager().getSleepingPercentageGamerule(world);
                     sb.append("  Gamerule PLAYERS_SLEEPING_PERCENTAGE: ").append(gamerule).append("\n");
                 } catch (Exception e) { sb.append("  Gamerule: error ").append(e.getMessage()).append("\n"); }
-                sb.append("  Players in world: ").append(world.getPlayers().size()).append(" / global: ").append(Bukkit.getOnlinePlayers().size()).append("\n");
+                sb.append("  Players in world: ").append(SleepEffects.worldPlayers(world).size()).append(" / global: ").append(Bukkit.getOnlinePlayers().size()).append("\n");
                 try {
                     int total = plugin.getSleepManager().getTotalPlayerCount(world);
                     int sleeping = plugin.getSleepManager().getSleepingCount(world);
@@ -148,11 +149,11 @@ final class CommandDump {
         Thread uploader = new Thread(() -> {
             try {
                 String pasteUrl = PasteUploader.upload(content);
-                SchedulerAdapter.runGlobalTask(plugin, () ->
+                SchedulerAdapter.runCommandReply(plugin, sender, () ->
                     sender.sendMessage(configManager.getMessage("command.dump-uploaded", Map.of("url", pasteUrl))));
             } catch (Exception ex) {
                 String err = ex.getMessage() == null ? "unknown error" : ex.getMessage();
-                SchedulerAdapter.runGlobalTask(plugin, () ->
+                SchedulerAdapter.runCommandReply(plugin, sender, () ->
                     sender.sendMessage(configManager.getMessage("command.dump-fail", Map.of("error", err))));
             }
         }, "Onlysleep-Paste-Upload");
