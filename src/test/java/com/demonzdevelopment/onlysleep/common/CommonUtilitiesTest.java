@@ -75,4 +75,23 @@ class CommonUtilitiesTest {
         assertFalse(bothDown.updateAvailable());
         assertTrue(bothDown.failed());
     }
+
+    @Test
+    void updaterUrlsIncludeMinecraftVersionFilter() {
+        String modrinthUrl = ModrinthUpdater.buildModrinthUrl("%5B%22fabric%22%5D", "26.4");
+        assertTrue(modrinthUrl.contains("loaders=%5B%22fabric%22%5D"));
+        assertTrue(modrinthUrl.contains("game_versions=%5B%2226.4%22%5D"));
+
+        String modrinthUnfiltered = ModrinthUpdater.buildModrinthUrl("%5B%22fabric%22%5D", null);
+        assertFalse(modrinthUnfiltered.contains("game_versions"));
+
+        String demonzUrl = ModrinthUpdater.buildDemonZUrl("1.5.0", "fabric", "26.3");
+        assertTrue(demonzUrl.contains("platform=fabric"));
+        assertTrue(demonzUrl.contains("channel=stable"));
+        assertTrue(demonzUrl.contains("&mc=26.3"));
+
+        String demonzUnfiltered = ModrinthUpdater.buildDemonZUrl("1.5.0", "paper", null);
+        assertFalse(demonzUnfiltered.contains("&mc="));
+        assertTrue(demonzUnfiltered.contains("channel=stable"));
+    }
 }

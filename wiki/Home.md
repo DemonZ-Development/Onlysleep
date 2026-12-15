@@ -25,7 +25,7 @@ A lightweight sleep plugin that does one thing well: skip the night when a playe
 - AFK detection (built-in, plus EssentialsX and CMI)
 - Filters out spectators, creative, flying, and exempt players
 - Automatic gamerule management for `playersSleepingPercentage`
-- PlaceholderAPI: 12+ placeholders
+- PlaceholderAPI: 19 placeholders
 - Update checker and bStats (opt-out available)
 - Full Folia support with regionized scheduler
 

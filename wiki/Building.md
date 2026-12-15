@@ -26,40 +26,16 @@ On Windows, use `gradlew.bat clean build`.
 
 ### 3. Find the Output
 
-The compiled JAR will be in `build/libs/`:
+The compiled JARs will be in `build/libs/` and `fabric/build/libs/`:
 
 ```
-build/libs/Onlysleep-1.0.0.jar
+build/libs/Onlysleep-1.5.1.jar
+fabric/build/libs/Onlysleep-Fabric-1.5.1.jar
 ```
 
 ### 4. Install the Built JAR
 
-Copy the JAR to your server's `plugins/` folder and restart.
-
----
-
-## Building with Maven (Alternative)
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/DemonZ-Development/Onlysleep.git
-cd Onlysleep
-```
-
-### 2. Build the Plugin
-
-```bash
-mvn clean package
-```
-
-### 3. Find the Output
-
-The compiled JAR will be in `target/`:
-
-```
-target/Onlysleep-1.0.0.jar
-```
+Copy the Paper JAR to your server's `plugins/` folder and restart. Copy the Fabric JAR to your Fabric server's `mods/` folder instead.
 
 ---
 
@@ -121,8 +97,9 @@ HTML test reports are available at `build/reports/tests/test/index.html`.
 Onlysleep/
 ├── build.gradle.kts              # Gradle build configuration
 ├── settings.gradle.kts           # Gradle settings
-├── pom.xml                       # Maven build configuration
 ├── gradlew / gradlew.bat         # Gradle wrapper scripts
+├── common/                       # Shared utilities for Paper and Fabric
+├── fabric/                       # Fabric mod module
 ├── CHANGELOG.md                  # Version history
 ├── README.md                     # Main README
 ├── marketplace/                  # Marketplace descriptions (Hangar, Modrinth, Spigot)
@@ -150,7 +127,7 @@ Onlysleep/
 │       └── java/com/demonzdevelopment/onlysleep/
 │           ├── OnlysleepIntegrationTest.java
 │           ├── config/ConfigManagerTest.java
-│           ├── manager/SleepManagerTest.java
+│           ├── manager/SleepManagerSkipTest.java
 │           └── util/
 │               ├── AfkTrackerTest.java
 │               ├── PlatformAdapterTest.java
@@ -168,7 +145,7 @@ Onlysleep/
 
 The project uses GitHub Actions for continuous integration:
 
-- **build.yml** — Runs on every push and pull request. Builds the plugin with both Gradle and Maven, runs all tests, and caches dependencies.
+- **build.yml** — Runs on every push and pull request. Builds the plugin and Fabric mod with Gradle against every Paper API target in the matrix, runs all tests, and caches dependencies.
 - **codeql.yml** — Runs CodeQL security analysis on every push to main and weekly.
 - **release.yml** — Triggered by tags matching `v*`. Builds the plugin, runs tests, creates a GitHub Release with the JAR artifact.
 
