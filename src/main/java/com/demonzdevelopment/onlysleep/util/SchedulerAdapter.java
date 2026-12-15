@@ -62,8 +62,9 @@ public final class SchedulerAdapter {
         }
         try {
             Object scheduler = player.getClass().getMethod("getScheduler").invoke(player);
-            scheduler.getClass().getMethod("run", org.bukkit.plugin.Plugin.class, Consumer.class, Runnable.class)
-                .invoke(scheduler, plugin, (Consumer<Object>) ignored -> task.run(), (Runnable) () -> {});
+            Method run = scheduler.getClass().getMethod("run", org.bukkit.plugin.Plugin.class, Consumer.class, Runnable.class);
+            run.setAccessible(true);
+            run.invoke(scheduler, plugin, (Consumer<Object>) ignored -> task.run(), (Runnable) () -> {});
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Failed to schedule Folia player task", e);
         }
@@ -89,46 +90,36 @@ public final class SchedulerAdapter {
                 task.run();
             };
 
+            org.bukkit.Location spawn = world.getSpawnLocation();
+            int chunkX = spawn.getBlockX() >> 4;
+            int chunkZ = spawn.getBlockZ() >> 4;
+
+            Object scheduledTask;
             if (period > 0) {
                 Method runAtFixedRate = regionScheduler.getClass().getMethod(
-                    "runAtFixedRate", org.bukkit.plugin.Plugin.class, World.class, Consumer.class, long.class, long.class
+                    "runAtFixedRate", org.bukkit.plugin.Plugin.class, World.class, int.class, int.class, Consumer.class, long.class, long.class
                 );
-                Object scheduledTask = runAtFixedRate.invoke(regionScheduler, plugin, world, consumer, delay, period);
-                if (scheduledTask != null) {
-                    taskRef.compareAndSet(null, scheduledTask);
-                }
-                return new FoliaScheduledTask(taskRef);
+                runAtFixedRate.setAccessible(true);
+                scheduledTask = runAtFixedRate.invoke(regionScheduler, plugin, world, chunkX, chunkZ, consumer, delay, period);
             } else if (delay > 0) {
                 Method runDelayed = regionScheduler.getClass().getMethod(
-                    "runDelayed", org.bukkit.plugin.Plugin.class, World.class, Consumer.class, long.class
+                    "runDelayed", org.bukkit.plugin.Plugin.class, World.class, int.class, int.class, Consumer.class, long.class
                 );
-                Object scheduledTask = runDelayed.invoke(regionScheduler, plugin, world, consumer, delay);
-                if (scheduledTask != null) {
-                    taskRef.compareAndSet(null, scheduledTask);
-                }
-                return new FoliaScheduledTask(taskRef);
+                runDelayed.setAccessible(true);
+                scheduledTask = runDelayed.invoke(regionScheduler, plugin, world, chunkX, chunkZ, consumer, delay);
             } else {
                 Method run = regionScheduler.getClass().getMethod(
-                    "run", org.bukkit.plugin.Plugin.class, World.class, Consumer.class
+                    "run", org.bukkit.plugin.Plugin.class, World.class, int.class, int.class, Consumer.class
                 );
-                Object scheduledTask = run.invoke(regionScheduler, plugin, world, consumer);
-                if (scheduledTask != null) {
-                    taskRef.compareAndSet(null, scheduledTask);
-                }
-                return new FoliaScheduledTask(taskRef);
+                run.setAccessible(true);
+                scheduledTask = run.invoke(regionScheduler, plugin, world, chunkX, chunkZ, consumer);
             }
-        } catch (Exception e) {
-
-            if (period > 0) {
-                BukkitTask bt = Bukkit.getScheduler().runTaskTimer(plugin, task, delay, period);
-                return new BukkitScheduledTask(bt);
-            } else if (delay > 0) {
-                BukkitTask bt = Bukkit.getScheduler().runTaskLater(plugin, task, delay);
-                return new BukkitScheduledTask(bt);
-            } else {
-                BukkitTask bt = Bukkit.getScheduler().runTask(plugin, task);
-                return new BukkitScheduledTask(bt);
+            if (scheduledTask != null) {
+                taskRef.compareAndSet(null, scheduledTask);
             }
+            return new FoliaScheduledTask(taskRef);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Failed to schedule Folia region task", e);
         }
     }
 
@@ -144,46 +135,32 @@ public final class SchedulerAdapter {
                 task.run();
             };
 
+            Object scheduledTask;
             if (period > 0) {
                 Method runAtFixedRate = globalRegionScheduler.getClass().getMethod(
                     "runAtFixedRate", org.bukkit.plugin.Plugin.class, Consumer.class, long.class, long.class
                 );
-                Object scheduledTask = runAtFixedRate.invoke(globalRegionScheduler, plugin, consumer, delay, period);
-                if (scheduledTask != null) {
-                    taskRef.compareAndSet(null, scheduledTask);
-                }
-                return new FoliaScheduledTask(taskRef);
+                runAtFixedRate.setAccessible(true);
+                scheduledTask = runAtFixedRate.invoke(globalRegionScheduler, plugin, consumer, delay, period);
             } else if (delay > 0) {
                 Method runDelayed = globalRegionScheduler.getClass().getMethod(
                     "runDelayed", org.bukkit.plugin.Plugin.class, Consumer.class, long.class
                 );
-                Object scheduledTask = runDelayed.invoke(globalRegionScheduler, plugin, consumer, delay);
-                if (scheduledTask != null) {
-                    taskRef.compareAndSet(null, scheduledTask);
-                }
-                return new FoliaScheduledTask(taskRef);
+                runDelayed.setAccessible(true);
+                scheduledTask = runDelayed.invoke(globalRegionScheduler, plugin, consumer, delay);
             } else {
                 Method run = globalRegionScheduler.getClass().getMethod(
                     "run", org.bukkit.plugin.Plugin.class, Consumer.class
                 );
-                Object scheduledTask = run.invoke(globalRegionScheduler, plugin, consumer);
-                if (scheduledTask != null) {
-                    taskRef.compareAndSet(null, scheduledTask);
-                }
-                return new FoliaScheduledTask(taskRef);
+                run.setAccessible(true);
+                scheduledTask = run.invoke(globalRegionScheduler, plugin, consumer);
             }
-        } catch (Exception e) {
-
-            if (period > 0) {
-                BukkitTask bt = Bukkit.getScheduler().runTaskTimer(plugin, task, delay, period);
-                return new BukkitScheduledTask(bt);
-            } else if (delay > 0) {
-                BukkitTask bt = Bukkit.getScheduler().runTaskLater(plugin, task, delay);
-                return new BukkitScheduledTask(bt);
-            } else {
-                BukkitTask bt = Bukkit.getScheduler().runTask(plugin, task);
-                return new BukkitScheduledTask(bt);
+            if (scheduledTask != null) {
+                taskRef.compareAndSet(null, scheduledTask);
             }
+            return new FoliaScheduledTask(taskRef);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Failed to schedule Folia global region task", e);
         }
     }
 
@@ -225,6 +202,7 @@ public final class SchedulerAdapter {
             if (taskObject == null) return;
             try {
                 Method cancel = taskObject.getClass().getMethod("cancel");
+                cancel.setAccessible(true);
                 cancel.invoke(taskObject);
             } catch (Exception ignored) {
             }
@@ -236,6 +214,7 @@ public final class SchedulerAdapter {
             if (taskObject != null) {
                 try {
                     Method isCancelled = taskObject.getClass().getMethod("isCancelled");
+                    isCancelled.setAccessible(true);
                     return (boolean) isCancelled.invoke(taskObject);
                 } catch (Exception ignored) {
                 }

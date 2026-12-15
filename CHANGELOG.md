@@ -4,15 +4,17 @@
 
 ---
 
-## [1.5.1] - 2026-12-14
+## [1.5.1] - 2026-12-15
 
 ### Changed
-- Added Minecraft 26.4 support on Paper/Folia and Fabric, with Paper API `26.4.build.67-alpha` and Fabric API `0.169.4+26.4`
+- Added Minecraft 26.4 support on Paper/Folia and Fabric, with Paper API `26.4.build.70-alpha` and Fabric API `0.169.4+26.4`
 - Bumped Fabric Loader to 0.20.1, fabric-permissions-api to 0.7.2, Fabric Loom to 1.20.2, and the Gradle wrapper to 9.9.4
 
 ### Fixed
 - Migrated Fabric command registration to the 26.4 argument and suggestion APIs (`StringArgument`, `SuggestionProviders.serverOnly`, `SuggestionContext.suggest`) after Mojang removed `SharedSuggestionProvider` and Fabric API began rejecting non-serializable argument and suggestion types
 - Stripped Paper's `.build.NNN` suffix when reporting the Minecraft version on Paper/Folia, so status and info show `26.4` instead of `26.4.build.70`
+- Fixed Folia scheduling: world-scoped tasks now use the `RegionScheduler` chunk overloads and global tasks use `GlobalRegionScheduler`, with the unsafe `Bukkit.getScheduler()` fallback removed (every scheduled skip previously failed on Folia)
+- Filtered update checks by Minecraft version (Modrinth `game_versions`, DemonZ `mc` on the stable channel) so a 26.3 Fabric server is not offered 26.4-only builds, and fixed Fabric `/onlysleep update` failing when automatic update checks were disabled
 
 ---
 

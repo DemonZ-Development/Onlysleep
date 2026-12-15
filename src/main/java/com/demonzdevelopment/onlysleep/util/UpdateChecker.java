@@ -23,9 +23,9 @@ public final class UpdateChecker {
             }
             inFlight = CompletableFuture.supplyAsync(() -> {
                 String current = plugin.version();
-                String platform = PlatformAdapter.isFolia() ? "folia" : "paper";
+                String platform = PlatformAdapter.getPlatform().name().toLowerCase(java.util.Locale.ROOT);
                 ModrinthUpdater.CheckResult res = ModrinthUpdater.check(
-                    current, LOADERS, platform, "Onlysleep/" + current);
+                    current, LOADERS, platform, PlatformAdapter.getMinecraftVersion(), "Onlysleep/" + current);
                 return new UpdateResult(
                     res.updateAvailable(), res.latestVersion(), res.message(), res.failed(), res.source());
             });
