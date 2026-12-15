@@ -6,7 +6,8 @@
 
 - Added Minecraft 26.4 support on Paper/Folia and Fabric.
 - Bumped Paper API, Fabric API, Fabric Loader, fabric-permissions-api, Fabric Loom, and the Gradle wrapper.
-- Fixed Fabric command suggestions on 26.4 after Mojang removed `SharedSuggestionProvider`.
+- Fixed Fabric command registration on 26.4 by moving to the vanilla `StringArgument` and server-only suggestion APIs.
+- Paper status now reports `26.4` instead of `26.4.build.70`.
 
 ---
 
