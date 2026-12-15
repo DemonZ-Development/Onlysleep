@@ -51,9 +51,19 @@ public final class PlatformAdapter {
     }
 
     public static String getMinecraftVersion() {
-        String version = Bukkit.getBukkitVersion();
+        return normalizeMinecraftVersion(Bukkit.getBukkitVersion());
+    }
+
+    static String normalizeMinecraftVersion(String version) {
+        if (version == null) {
+            return null;
+        }
         if (version.contains("-")) {
             version = version.substring(0, version.indexOf('-'));
+        }
+        int buildIndex = version.indexOf(".build.");
+        if (buildIndex >= 0) {
+            version = version.substring(0, buildIndex);
         }
         return version;
     }

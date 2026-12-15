@@ -11,7 +11,8 @@
 - Bumped Fabric Loader to 0.20.1, fabric-permissions-api to 0.7.2, Fabric Loom to 1.20.2, and the Gradle wrapper to 9.9.4
 
 ### Fixed
-- Replaced the removed `SharedSuggestionProvider` helper in Fabric command suggestions with a local matcher that keeps the same case-insensitive, word-boundary filtering on 26.4
+- Migrated Fabric command registration to the 26.4 argument and suggestion APIs (`StringArgument`, `SuggestionProviders.serverOnly`, `SuggestionContext.suggest`) after Mojang removed `SharedSuggestionProvider` and Fabric API began rejecting non-serializable argument and suggestion types
+- Stripped Paper's `.build.NNN` suffix when reporting the Minecraft version on Paper/Folia, so status and info show `26.4` instead of `26.4.build.70`
 
 ---
 

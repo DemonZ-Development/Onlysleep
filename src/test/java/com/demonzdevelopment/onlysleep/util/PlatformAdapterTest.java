@@ -99,6 +99,20 @@ class PlatformAdapterTest {
     }
 
     @Test
+    void normalizeMinecraftVersion_StripsPaperBuildSuffix() {
+        assertEquals("26.4", PlatformAdapter.normalizeMinecraftVersion("26.4.build.70-R0.1-SNAPSHOT"));
+        assertEquals("26.4", PlatformAdapter.normalizeMinecraftVersion("26.4.build.70"));
+        assertEquals("26.1.2", PlatformAdapter.normalizeMinecraftVersion("26.1.2.build.74-R0.1-SNAPSHOT"));
+    }
+
+    @Test
+    void normalizeMinecraftVersion_StripsDashSuffix() {
+        assertEquals("26.3", PlatformAdapter.normalizeMinecraftVersion("26.3-R0.1-SNAPSHOT"));
+        assertEquals("1.21.4", PlatformAdapter.normalizeMinecraftVersion("1.21.4-R0.1-SNAPSHOT"));
+        assertEquals("26.4", PlatformAdapter.normalizeMinecraftVersion("26.4"));
+    }
+
+    @Test
     void getPlatform_ReturnsKnownValue() {
 
         PlatformAdapter.ServerPlatform p = PlatformAdapter.getPlatform();
