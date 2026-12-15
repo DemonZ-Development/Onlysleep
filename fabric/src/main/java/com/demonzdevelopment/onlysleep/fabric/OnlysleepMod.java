@@ -107,8 +107,9 @@ public class OnlysleepMod implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
             new OnlysleepCommands(this).register(dispatcher));
 
+        updateChecker = new UpdateChecker(version(), minecraftVersion());
+
         if (configManager.isCheckForUpdates()) {
-            updateChecker = new UpdateChecker(version());
             checkForUpdates();
 
             updateCheckerTask = scheduler.runTimer(288000L, 288000L, this::checkForUpdates);

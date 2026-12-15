@@ -10,7 +10,7 @@ sourceSets.main {
 }
 
 val paperApiVersion = providers.gradleProperty("paperApiVersion")
-    .orElse("26.4.build.67-alpha")
+    .orElse("26.4.build.70-alpha")
 val paperApiJvmVersion = providers.gradleProperty("paperApiJvmVersion")
     .map(String::toInt)
     .orElse(25)

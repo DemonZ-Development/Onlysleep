@@ -44,7 +44,7 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Build with Gradle
-        run: ./gradlew build --no-daemon -PpaperApiVersion=26.4.build.67-alpha -PpaperApiJvmVersion=25
+        run: ./gradlew build --no-daemon -PpaperApiVersion=26.4.build.70-alpha -PpaperApiJvmVersion=25
 
       - name: Extract Release Notes
         run: |
@@ -118,7 +118,7 @@ jobs:
           echo "VERSION=$FABRIC_VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Build Fabric mod with Gradle
-        run: ./gradlew :fabric:build --no-daemon -PpaperApiVersion=26.4.build.67-alpha -PpaperApiJvmVersion=25
+        run: ./gradlew :fabric:build --no-daemon -PpaperApiVersion=26.4.build.70-alpha -PpaperApiJvmVersion=25
 
       - name: Extract Release Notes
         run: |

@@ -38,10 +38,14 @@ public final class ModrinthUpdater {
     }
 
     public static CheckResult check(String currentVersion, String loadersParam, String platform, String userAgent) {
+        return check(currentVersion, loadersParam, platform, null, userAgent);
+    }
+
+    public static CheckResult check(String currentVersion, String loadersParam, String platform, String mcVersion, String userAgent) {
         CompletableFuture<SourceResponse> modrinthFuture = CompletableFuture.supplyAsync(() ->
-            fetchModrinth(loadersParam, userAgent));
+            fetchModrinth(loadersParam, mcVersion, userAgent));
         CompletableFuture<SourceResponse> demonzFuture = CompletableFuture.supplyAsync(() ->
-            fetchDemonZ(currentVersion, platform, userAgent));
+            fetchDemonZ(currentVersion, platform, mcVersion, userAgent));
 
         SourceResponse modrinth = modrinthFuture.join();
         SourceResponse demonz = demonzFuture.join();
@@ -93,8 +97,12 @@ public final class ModrinthUpdater {
         );
     }
 
-    private static SourceResponse fetchModrinth(String loadersParam, String userAgent) {
-        String body = httpGet(MODRINTH_API + "?loaders=" + loadersParam, userAgent);
+    private static SourceResponse fetchModrinth(String loadersParam, String mcVersion, String userAgent) {
+        String url = MODRINTH_API + "?loaders=" + loadersParam;
+        if (mcVersion != null && !mcVersion.isBlank()) {
+            url += "&game_versions=%5B%22" + URLEncoder.encode(mcVersion.trim(), StandardCharsets.UTF_8).replace("+", "%20") + "%22%5D";
+        }
+        String body = httpGet(url, userAgent);
         if (body == null) {
             return new SourceResponse(null, "Modrinth", "Modrinth check failed");
         }
@@ -105,10 +113,13 @@ public final class ModrinthUpdater {
         return new SourceResponse(latest, "Modrinth", null);
     }
 
-    private static SourceResponse fetchDemonZ(String currentVersion, String platform, String userAgent) {
+    private static SourceResponse fetchDemonZ(String currentVersion, String platform, String mcVersion, String userAgent) {
         String encodedVer = URLEncoder.encode(currentVersion == null ? "0.0.0" : currentVersion, StandardCharsets.UTF_8);
         String encodedPlatform = URLEncoder.encode(platform == null ? "paper" : platform, StandardCharsets.UTF_8);
-        String url = DEMONZ_API + "?current_version=" + encodedVer + "&platform=" + encodedPlatform;
+        String url = DEMONZ_API + "?current_version=" + encodedVer + "&platform=" + encodedPlatform + "&channel=stable";
+        if (mcVersion != null && !mcVersion.isBlank()) {
+            url += "&mc=" + URLEncoder.encode(mcVersion.trim(), StandardCharsets.UTF_8);
+        }
         String body = httpGet(url, userAgent);
         if (body == null) {
             return new SourceResponse(null, "DemonZ", "DemonZ API check failed");

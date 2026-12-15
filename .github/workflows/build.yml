@@ -29,7 +29,7 @@ jobs:
             paper-api: '26.3.build.19-alpha'
             paper-api-jvm: '25'
           - minecraft: '26.4'
-            paper-api: '26.4.build.67-alpha'
+            paper-api: '26.4.build.70-alpha'
             paper-api-jvm: '25'
 
     steps:
