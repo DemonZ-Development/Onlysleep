@@ -1,4 +1,4 @@
-**Onlysleep** — Developed by [Demonz Development](https://github.com/DemonZ-Development) with  for the Minecraft community.  
+**Onlysleep** by [Demonz Development](https://github.com/DemonZ-Development) for the Minecraft community.
 Licensed under the [MIT License](https://github.com/DemonZ-Development/Onlysleep/blob/main/LICENSE).  
 
 **Links:**  

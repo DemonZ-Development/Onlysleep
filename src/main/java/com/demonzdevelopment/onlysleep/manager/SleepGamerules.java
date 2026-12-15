@@ -1,6 +1,9 @@
 package com.demonzdevelopment.onlysleep.manager;
 
+import com.demonzdevelopment.onlysleep.Onlysleep;
 import com.demonzdevelopment.onlysleep.config.ConfigManager;
+import com.demonzdevelopment.onlysleep.util.PlatformAdapter;
+import com.demonzdevelopment.onlysleep.util.SchedulerAdapter;
 import org.bukkit.Bukkit;
 import org.bukkit.GameRule;
 import org.bukkit.World;
@@ -50,37 +53,45 @@ final class SleepGamerules {
         }
     }
 
+    private final Onlysleep plugin;
     private final ConfigManager configManager;
     private final GameruleAccess access;
     private final Map<World, Integer> originalValues = new ConcurrentHashMap<>();
 
-    SleepGamerules(ConfigManager configManager, GameruleAccess access) {
+    SleepGamerules(Onlysleep plugin, ConfigManager configManager, GameruleAccess access) {
+        this.plugin = plugin;
         this.configManager = configManager;
         this.access = access;
     }
 
     void applyAll() {
-        boolean manageGamerule = configManager.isManageGamerule();
+        SchedulerAdapter.executeGlobal(plugin, () -> {
+            boolean manageGamerule = configManager.isManageGamerule();
 
-        for (World world : new HashSet<>(originalValues.keySet())) {
-            if (!manageGamerule || !configManager.isWorldEnabled(world.getName())) {
-                restore(world);
+            for (World world : new HashSet<>(originalValues.keySet())) {
+                if (!manageGamerule || !configManager.isWorldEnabled(world.getName())) {
+                    restoreSync(world);
+                }
             }
-        }
 
-        if (!manageGamerule) {
-            return;
-        }
+            if (!manageGamerule) {
+                return;
+            }
 
-        for (World world : Bukkit.getWorlds()) {
-            apply(world);
-        }
+            for (World world : Bukkit.getWorlds()) {
+                applySync(world);
+            }
+        });
     }
 
     void apply(World world) {
+        SchedulerAdapter.executeGlobal(plugin, () -> applySync(world));
+    }
+
+    private void applySync(World world) {
         if (!configManager.isManageGamerule()
                 || !configManager.isWorldEnabled(world.getName())) {
-            restore(world);
+            restoreSync(world);
             return;
         }
 
@@ -94,14 +105,23 @@ final class SleepGamerules {
     }
 
     void restoreAll() {
-        for (World world : new HashSet<>(originalValues.keySet())) {
-            restore(world);
-        }
+        SchedulerAdapter.executeGlobal(plugin, () -> {
+            for (World world : new HashSet<>(originalValues.keySet())) {
+                restoreSync(world);
+            }
+        });
     }
 
     void restore(World world) {
+        SchedulerAdapter.executeGlobal(plugin, () -> restoreSync(world));
+    }
+
+    private void restoreSync(World world) {
         Integer original = originalValues.remove(world);
         if (original != null) {
+            if (PlatformAdapter.isFolia() && !SchedulerAdapter.isGlobalTickThread() && (plugin == null || !plugin.isEnabled())) {
+                return;
+            }
             access.set(world, original);
         }
     }

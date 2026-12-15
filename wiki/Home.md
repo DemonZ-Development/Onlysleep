@@ -6,14 +6,13 @@
 
 **One player sleeps. Everyone wakes up.**
 
-**Supports:** Bukkit, Spigot, Paper, Purpur, Folia, and any Paper fork
-**Minecraft:** 26.4 · **Java:** 25+
+**Paper / Folia / Purpur / Spigot / Bukkit:** `26.1.2` - `26.4` · **Fabric (server-side):** `26.4` · **Java:** `25+`
 
 </div>
 
 ---
 
-A lightweight sleep plugin that does one thing well: skip the night when a player goes to bed. No bloat, no wall of config you'll never touch. Just drop it in, and it works.
+Onlysleep skips nights and storms when a single player enters a bed, or once a configured ratio of eligible players sleeps. World counts, delays, and cooldowns remain separate per dimension so activity in one world does not trigger a skip in another (`1.21.x` and earlier versions are unsupported from `1.5.1`).
 
 ## Features
 
@@ -31,8 +30,8 @@ A lightweight sleep plugin that does one thing well: skip the night when a playe
 
 ## Quick Start
 
-1. Download the latest `Onlysleep-*.jar` from [Modrinth](https://modrinth.com/plugin/onlysleep), [Hangar](https://hangar.papermc.io/DemonzDevelopment/Onlysleep), or [GitHub Releases](https://github.com/DemonZ-Development/Onlysleep/releases).
-2. Drop it into your server's `plugins/` folder.
+1. Download `Onlysleep-1.5.1.jar` (Paper/Folia/Spigot) or `Onlysleep-Fabric-1.5.1.jar` (Fabric) from [Modrinth](https://modrinth.com/plugin/onlysleep), [Hangar](https://hangar.papermc.io/DemonZ-Development/OnlySleep), [CurseForge](https://www.curseforge.com/minecraft/bukkit-plugins/onlysleep), or [GitHub Releases](https://github.com/DemonZ-Development/Onlysleep/releases).
+2. Drop it into `plugins/` (Paper/Folia/Spigot) or alongside Fabric API in `mods/` (Fabric `26.4`).
 3. Restart your server.
 4. Edit `plugins/Onlysleep/config.yml` if you want to tweak anything.
 5. Apply changes with `/onlysleep reload`.
@@ -82,7 +81,7 @@ This plugin uses [bStats](https://bstats.org/plugin/bukkit/OnlySleep/31415) to c
     <img src="https://whodoesntloveavatars.s3.fra.databucket.eu/assets/promo.png" alt="Nexeu Sponsor" width="600px">
   </a>
   <br>
-  Looking for high-performance, budget-friendly game server hosting? Check out <a href="https://nexeu.zip"><b>Nexeu Hosting</b></a>!
+  Server hosting for this project is sponsored by <a href="https://nexeu.zip"><b>Nexeu Hosting</b></a>.
 </div>
 
 ---

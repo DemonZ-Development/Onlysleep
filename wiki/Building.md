@@ -55,15 +55,16 @@ Copy the Paper JAR to your server's `plugins/` folder and restart. Copy the Fabr
 ./gradlew test --no-daemon
 ```
 
-The project has **152+ unit tests** covering:
+The project has **206 unit tests** (`189` Paper/common root + `17` Fabric) covering:
 
 - ConfigManager (configuration loading and progress bar logic)
-- SleepManager (sleep counting, player filtering, permissions)
+- SleepManager (sleep counting, player filtering, gamerules, skips)
 - AfkTracker (AFK detection and timeout)
-- PlatformAdapter (server platform detection)
-- UpdateChecker (version comparison)
-- SleepPlaceholderExpansion (all 19+ placeholders)
-- OnlysleepIntegrationTest (end-to-end plugin lifecycle)
+- PlatformAdapter & SchedulerAdapter (platform detection, Folia region/global/entity routing)
+- UpdateChecker & ModrinthUpdater (dual-source update checks and SemVer ordering)
+- SleepPlaceholderExpansion (all 19 placeholders)
+- OnlysleepIntegrationTest & OnlysleepCommandTest (lifecycle and commands)
+- Fabric module (`FabricEventDispatchTest`, `FabricConfigManagerTest`, `NightMathTest`, `UpdateCheckerResultTest`, `VersionUtilTest`)
 
 ---
 
@@ -157,7 +158,8 @@ The project uses GitHub Actions for continuous integration:
 
 | Dependency | Purpose |
 |------------|---------|
-| Paper API 26.4 | Bukkit/Paper server API |
+| Paper API (`26.1.2` - `26.4`) | Bukkit/Paper/Folia server API |
+| Fabric Loader + Fabric API (`26.4`) | Fabric mod server API + `fabric-permissions-api` |
 | PlaceholderAPI | Optional placeholder expansion |
 | bStats | Anonymous usage metrics |
 | Adventure API | Modern component-based chat |

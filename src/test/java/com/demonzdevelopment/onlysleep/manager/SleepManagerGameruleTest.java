@@ -1,12 +1,17 @@
 package com.demonzdevelopment.onlysleep.manager;
 
+import com.demonzdevelopment.onlysleep.util.PlatformAdapter;
+import io.papermc.paper.threadedregions.scheduler.GlobalRegionScheduler;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.junit.jupiter.api.Test;
 import org.mockito.Answers;
 import org.mockito.MockedStatic;
 
+import java.lang.reflect.Field;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
@@ -179,5 +184,89 @@ class SleepManagerGameruleTest extends SleepManagerTestSupport {
         sleepManager.cleanupWorld(world);
 
         verify(gameruleAccess).set(world, 75);
+    }
+
+    @Test
+    void foliaApplyAndRestoreGamerulesMarshalToGlobalScheduler() throws Exception {
+        when(plugin.isEnabled()).thenReturn(true);
+        GlobalRegionScheduler globalScheduler = mock(GlobalRegionScheduler.class);
+        when(globalScheduler.run(eq(plugin), any())).thenAnswer(inv -> {
+            @SuppressWarnings("unchecked")
+            Consumer<ScheduledTask> consumer = inv.getArgument(1);
+            consumer.accept(mock(ScheduledTask.class));
+            return mock(ScheduledTask.class);
+        });
+        when(configManager.isManageGamerule()).thenReturn(true);
+        when(configManager.isWorldEnabled("world")).thenReturn(true);
+        when(gameruleAccess.get(world)).thenReturn(60);
+
+        Field foliaField = PlatformAdapter.class.getDeclaredField("folia");
+        foliaField.setAccessible(true);
+        Field platformField = PlatformAdapter.class.getDeclaredField("platform");
+        platformField.setAccessible(true);
+
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(Bukkit::getGlobalRegionScheduler).thenReturn(globalScheduler);
+            bukkit.when(Bukkit::getWorlds).thenReturn(java.util.Collections.singletonList(world));
+            bukkit.when(Bukkit::isGlobalTickThread).thenReturn(false);
+            foliaField.set(null, Boolean.TRUE);
+            platformField.set(null, null);
+
+            sleepManager.applyGamerules();
+            verify(gameruleAccess).set(world, 101);
+
+            sleepManager.restoreGamerules();
+            verify(gameruleAccess).set(world, 60);
+            verify(globalScheduler, times(2)).run(eq(plugin), any());
+        } finally {
+            foliaField.set(null, null);
+            platformField.set(null, null);
+        }
+    }
+
+    @Test
+    void foliaRestoreGamerulesSkipsOffGlobalRegionWhenPluginDisabledAndRestoresOnGlobalTickThread() throws Exception {
+        GlobalRegionScheduler globalScheduler = mock(GlobalRegionScheduler.class);
+        when(globalScheduler.run(eq(plugin), any())).thenAnswer(inv -> {
+            @SuppressWarnings("unchecked")
+            Consumer<ScheduledTask> consumer = inv.getArgument(1);
+            consumer.accept(mock(ScheduledTask.class));
+            return mock(ScheduledTask.class);
+        });
+        when(configManager.isManageGamerule()).thenReturn(true);
+        when(configManager.isWorldEnabled("world")).thenReturn(true);
+        when(gameruleAccess.get(world)).thenReturn(60);
+
+        Field foliaField = PlatformAdapter.class.getDeclaredField("folia");
+        foliaField.setAccessible(true);
+        Field platformField = PlatformAdapter.class.getDeclaredField("platform");
+        platformField.setAccessible(true);
+
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(Bukkit::getGlobalRegionScheduler).thenReturn(globalScheduler);
+            bukkit.when(Bukkit::getWorlds).thenReturn(java.util.Collections.singletonList(world));
+            bukkit.when(Bukkit::isGlobalTickThread).thenReturn(false);
+            foliaField.set(null, Boolean.TRUE);
+            platformField.set(null, null);
+
+            when(plugin.isEnabled()).thenReturn(true);
+            sleepManager.applyGamerules();
+            verify(gameruleAccess).set(world, 101);
+
+            when(plugin.isEnabled()).thenReturn(false);
+            sleepManager.restoreGamerules();
+            verify(gameruleAccess, never()).set(world, 60);
+
+            when(plugin.isEnabled()).thenReturn(true);
+            sleepManager.applyGamerules();
+            bukkit.when(Bukkit::isGlobalTickThread).thenReturn(true);
+            lenient().when(plugin.isEnabled()).thenReturn(false);
+            sleepManager.restoreGamerules();
+            verify(gameruleAccess).set(world, 60);
+            verify(globalScheduler, times(2)).run(eq(plugin), any());
+        } finally {
+            foliaField.set(null, null);
+            platformField.set(null, null);
+        }
     }
 }

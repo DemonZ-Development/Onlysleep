@@ -28,8 +28,10 @@ final class GradualSkipController {
         final long totalDistance = SleepMath.distanceTo(startTime, targetTime);
 
         if (totalDistance <= 0) {
-            world.setTime(targetTime);
-            if (onComplete != null) onComplete.run();
+            SchedulerAdapter.executeGlobal(plugin, () -> {
+                world.setTime(targetTime);
+                if (onComplete != null) onComplete.run();
+            });
             return null;
         }
 
@@ -40,7 +42,7 @@ final class GradualSkipController {
 
         final long[] covered = {0};
 
-        taskHolder[0] = SchedulerAdapter.runTaskTimer(plugin, world, () -> {
+        taskHolder[0] = SchedulerAdapter.runGlobalTaskTimer(plugin, () -> {
 
             long now = world.getTime() % SleepMath.DAY_LENGTH;
             long remaining = SleepMath.distanceTo(now, targetTime);

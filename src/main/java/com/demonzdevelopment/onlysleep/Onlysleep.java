@@ -236,7 +236,10 @@ public final class Onlysleep extends JavaPlugin {
                         .filter(p -> p.hasPermission("onlysleep.update"))
                         .forEach(p -> {
                             notifiedUpdatePlayers.add(p.getUniqueId());
-                            sendUpdateNotice(p, finalNew);
+                            SchedulerAdapter.runPlayerTask(this, p, () -> {
+                                if (!p.isOnline()) return;
+                                sendUpdateNotice(p, finalNew);
+                            });
                         });
                 });
             } else if (result.isFailed()) {

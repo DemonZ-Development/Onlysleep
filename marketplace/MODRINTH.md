@@ -4,34 +4,70 @@
 
 **One player sleeps. Everyone wakes up.**
 
-Onlysleep lets your server skip the night without waiting for every player to find a bed. One sleeper is enough by default, but you can require any percentage from 0 to 100. Install the JAR, restart the server, and the default configuration is ready to use.
+Onlysleep lets your server pass the night as soon as one player enters a bed. Keep the default single-sleeper rule or set any percentage from `0` to `100`. Sleep tracking runs per world, so a bed in one dimension does not trigger a skip in another.
+
+---
+
+## Supported Platforms
+
+Onlysleep `1.5.1` targets **Java 25 or newer** on recent server releases. Minecraft `1.21.x` and older versions are not supported on the `1.5.x` release line.
+
+| Loader / Platform | Artifact | Minecraft Versions | Dependencies |
+|-------------------|----------|--------------------|--------------|
+| Paper, Folia, Purpur, Spigot, Bukkit | `Onlysleep-1.5.1.jar` | `26.1.2` - `26.4` | Standalone (PlaceholderAPI, EssentialsX, CMI optional) |
+| Fabric (server-side) | `Onlysleep-Fabric-1.5.1.jar` | `26.4` | Fabric Loader `>=0.20.0`, Fabric API (`0.169.4+26.4`) |
 
 ---
 
 ![Features](https://raw.githubusercontent.com/DemonZ-Development/Onlysleep/master/assets/modrinth/features-heading.png)
 
-- One-player sleep by default, with configurable percentage thresholds
-- Separate sleep counts for each world
-- Independent controls for clearing rain and thunder
-- Boss bar, action bar, title, and progress-bar feedback
-- Configurable sounds for bed entry and successful night skips
-- Built-in AFK tracking, plus EssentialsX and CMI support
-- Filters for spectators, creative players, flying players, game modes, and exempt permissions
-- Automatic handling of the `playersSleepingPercentage` gamerule
-- PlaceholderAPI support for sleep, world, and status data
-- Optional update checks and anonymous bStats metrics
+### Core Features (Paper, Folia, Spigot, Fabric)
+
+- **Configurable threshold**: One-player sleep by default (`sleep-percentage: 0`), or any custom ratio up to `100%`
+- **Per-world counting**: Tracks eligible sleepers, delays, and cooldowns per world (`per-world-sleep`)
+- **Transition modes**: Choose `instant`, `speed`, or `gradual` night skips with configurable delays and `skip-cooldown-seconds`
+- **Weather controls**: Clear rain (`clear-weather`) and thunder (`clear-thunder`) on separate toggles
+- **Player feedback**: Boss bar, action bar (with `sleeper-only` filter), custom progress bar, titles, and sound cues
+- **Eligible player filters**: Exclude AFK players (`afk-detection`), spectators, flying players, creative players, disabled game modes, disabled worlds, and `onlysleep.exempt` holders
+- **Vanilla gamerule sync**: Manages `playersSleepingPercentage` in enabled worlds when `manage-gamerule` is active
+- **In-game management**: Change options, skip nights or storms, inspect status, and create diagnostic dumps from chat or console
+- **Update checker**: Async update checks against Modrinth and DemonZ filtered by platform and Minecraft version
+
+### Paper, Folia, and Spigot Extras
+
+- **Folia threading**: Routes world time, weather, gamerules, and entity tasks through Folia region, global, and entity schedulers
+- **PlaceholderAPI**: Registers 19 placeholders when PlaceholderAPI is present
+- **AFK plugin hooks**: Reads AFK status from EssentialsX and CMI in addition to the built-in tracker
+- **bStats metrics**: Opt-out anonymous plugin telemetry (`ID: 31415`)
+
+### Fabric Notes
+
+- Runs server-side (`Onlysleep-Fabric-1.5.1.jar` skips client startup)
+- Bundles `fabric-permissions-api` `0.7.2` for LuckPerms compatibility with vanilla OP level `2` fallback
+- Stores settings in `config/onlysleep/config.json` and `config/onlysleep/messages.json`
+- Excludes PlaceholderAPI, EssentialsX/CMI hooks, bStats, and Folia
 
 ---
-
 
 ![Installation](https://raw.githubusercontent.com/DemonZ-Development/Onlysleep/master/assets/modrinth/installation-heading.png)
 
 ![Installation Steps](https://raw.githubusercontent.com/DemonZ-Development/Onlysleep/master/assets/modrinth/installation-steps.png)
 
-**Requirements:** Minecraft 26.4 and Java 25 or newer. Onlysleep works on its own; PlaceholderAPI is optional.
+### Paper / Folia / Purpur / Spigot
+
+1. Confirm your server runs **Java 25+** and Minecraft **`26.1.2` - `26.4`**.
+2. Drop `Onlysleep-1.5.1.jar` into `plugins/`.
+3. Restart the server and edit `plugins/Onlysleep/config.yml` or `plugins/Onlysleep/messages.yml` if needed.
+4. Run `/onlysleep reload` to apply edits live.
+
+### Fabric
+
+1. Confirm your server runs **Java 25+**, Minecraft **`26.4`**, Fabric Loader `>=0.20.0`, and Fabric API `0.169.4+26.4`.
+2. Drop `Onlysleep-Fabric-1.5.1.jar` into `mods/`.
+3. Start the server and edit `config/onlysleep/config.json` or `config/onlysleep/messages.json` if needed.
+4. Run `/onlysleep reload` to apply edits live.
 
 ---
-
 
 ![Commands](https://raw.githubusercontent.com/DemonZ-Development/Onlysleep/master/assets/modrinth/commands-heading.png)
 
@@ -39,108 +75,96 @@ Onlysleep lets your server skip the night without waiting for every player to fi
 
 **Aliases:** `/os`, `/sleep`
 
----
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/onlysleep` / `/onlysleep help` | Show help menu | `onlysleep.command` |
+| `/onlysleep info` | Show plugin or mod info | `onlysleep.info` |
+| `/onlysleep status` | View live per-world counts, timers, and settings | `onlysleep.status` |
+| `/onlysleep reload` | Reload config and messages | `onlysleep.reload` |
+| `/onlysleep update` | Check Modrinth and DemonZ for updates | `onlysleep.update` |
+| `/onlysleep skip [world]` | Force-skip the night or clear storms | `onlysleep.skip` |
+| `/onlysleep set <option> <value>` | Update and save a setting | `onlysleep.config` |
+| `/onlysleep get <option>` | Print a setting value | `onlysleep.status` |
+| `/onlysleep toggle <option>` | Flip a boolean setting | `onlysleep.config` |
+| `/onlysleep world <enable\|disable\|list> [world]` | Manage disabled worlds | `onlysleep.world` |
+| `/onlysleep gamemode <enable\|disable\|list> [type]` | Manage excluded game modes | `onlysleep.gamemode` |
+| `/onlysleep dump [paste]` | Save diagnostics (or upload with `paste`) | `onlysleep.dump` |
 
+---
 
 ![Permissions](https://raw.githubusercontent.com/DemonZ-Development/Onlysleep/master/assets/modrinth/permissions-heading.png)
 
 | Permission | Default | Description |
 |------------|---------|-------------|
-| `onlysleep.*` | OP | All permissions |
-| `onlysleep.command` | Everyone | Use commands |
-| `onlysleep.info` | OP | View plugin info |
-| `onlysleep.reload` | OP | Reload config |
-| `onlysleep.status` | OP | View status |
-| `onlysleep.exempt` | None | Excluded from sleep (operators sleep by default) |
-| `onlysleep.update` | OP | Update alerts |
-| `onlysleep.config` | OP | Read and change configuration in game |
-| `onlysleep.world` | OP | Manage disabled worlds |
-| `onlysleep.gamemode` | OP | Manage disabled game modes |
-| `onlysleep.dump` | OP | Create diagnostic dumps |
+| `onlysleep.*` | OP | Grants admin permissions (`onlysleep.exempt` excluded) |
+| `onlysleep.command` | Everyone | Access `/onlysleep` and `/onlysleep help` |
+| `onlysleep.info` | OP | View version and link overview |
+| `onlysleep.reload` | OP | Reload config and message files |
+| `onlysleep.status` | OP | View `/onlysleep status` and `/onlysleep get` |
+| `onlysleep.exempt` | None | Exclude a player from sleep math |
+| `onlysleep.update` | OP | Run `/onlysleep update` and receive join update notices |
+| `onlysleep.config` | OP | Change settings via `set` and `toggle` |
+| `onlysleep.world` | OP | Enable or disable worlds |
+| `onlysleep.gamemode` | OP | Exclude or restore game modes |
+| `onlysleep.dump` | OP | Generate diagnostic dumps |
 | `onlysleep.skip` | OP | Force-skip the night or storm |
-| `onlysleep.admin` | OP | Alias for all administrative permissions |
+| `onlysleep.admin` | OP | Grant every admin permission node |
 
 ---
-
 
 ![Configuration](https://raw.githubusercontent.com/DemonZ-Development/Onlysleep/master/assets/modrinth/config-preview.png)
 
-You can use the defaults as-is. The main setting is `sleep-percentage` in `config.yml`:
+Key settings work the same on both Paper (`config.yml`) and Fabric (`config.json`):
 
-- `0` = one player sleeps, everyone wakes up
-- `50` = half the server needs to be in bed
-- `100` = everyone has to sleep
+- `sleep-percentage`: `0` skips when one player sleeps, `50` requires half of eligible players, and `100` requires all eligible players.
+- `skip-type`: Pick `instant`, `speed`, or `gradual` (controlled by `gradual-skip-speed-ticks`).
+- `per-world-sleep`: Keep `true` for separate world tracking, or set `false` to count across all worlds.
+- `skip-cooldown-seconds`: Set a wait window after each completed skip in a world (`0` disables cooldowns).
 
-Set `per-world-sleep: false` if you want global counting across all worlds.
-
-See [`config.yml`](https://github.com/DemonZ-Development/Onlysleep/blob/master/src/main/resources/config.yml) for every option and [`messages.yml`](https://github.com/DemonZ-Development/Onlysleep/blob/master/src/main/resources/messages.yml) for message customization.
+Full option names and comments are included in `plugins/Onlysleep/config.yml`, `plugins/Onlysleep/messages.yml`, and `config/onlysleep/config.json`.
 
 ---
-
 
 ![PlaceholderAPI](https://raw.githubusercontent.com/DemonZ-Development/Onlysleep/master/assets/modrinth/placeholders-heading.png)
 
 ![PlaceholderAPI Preview](https://raw.githubusercontent.com/DemonZ-Development/Onlysleep/master/assets/modrinth/placeholders-preview.png)
 
-If you have [PlaceholderAPI](https://placeholderapi.com/) installed, these placeholders are available:
+Paper, Folia, and Spigot servers with PlaceholderAPI get 19 placeholders:
 
 | Placeholder | Description |
 |-------------|-------------|
-| `%onlysleep_sleeping%` | Sleeping players in the player's world |
-| `%onlysleep_required%` | Players needed to skip the night |
+| `%onlysleep_sleeping%` | Sleeping count in the player's world |
+| `%onlysleep_required%` | Required sleepers in the player's world |
 | `%onlysleep_percentage%` | Configured sleep percentage |
-| `%onlysleep_total%` | Total eligible players in the world |
-| `%onlysleep_progress%` | % of required sleepers achieved (0-100) |
-| `%onlysleep_progress_bar%` | Visual progress bar |
-| `%onlysleep_sleeping_names%` | Names of sleeping players |
-| `%onlysleep_status%` | "Sleeping" or "Awake" |
-| `%onlysleep_is_sleeping%` | `true`/`false` |
-| `%onlysleep_is_night%` | `true`/`false` if it's night |
-| `%onlysleep_is_sleepable%` | `true`/`false` if night/storm |
-| `%onlysleep_skipping%` | `true`/`false` if a skip is scheduled |
-| `%onlysleep_enabled%` | `true`/`false` if sleeping is enabled in the world |
-| `%onlysleep_afk%` | `true`/`false` if the player is AFK |
-| `%onlysleep_version%` | Plugin version |
-| `%onlysleep_platform%` | Server platform (Folia/Paper/Spigot/Bukkit) |
-| `%onlysleep_world_sleeping_<world>%` | Sleeping count in a specific world |
-| `%onlysleep_world_required_<world>%` | Required count in a specific world |
-| `%onlysleep_world_total_<world>%` | Total eligible in a specific world |
+| `%onlysleep_total%` | Total eligible players in the player's world |
+| `%onlysleep_progress%` | Percentage of required sleepers reached (`0`-`100`) |
+| `%onlysleep_progress_bar%` | Formatted progress bar |
+| `%onlysleep_sleeping_names%` | Comma-separated sleeping player names |
+| `%onlysleep_status%` | Player status (`Sleeping`, `AFK`, or `Awake`) |
+| `%onlysleep_is_sleeping%` | `true` or `false` |
+| `%onlysleep_is_night%` | `true` or `false` based on world time |
+| `%onlysleep_is_sleepable%` | `true` or `false` during night or storm |
+| `%onlysleep_skipping%` | `true` or `false` when a skip is active |
+| `%onlysleep_enabled%` | `true` or `false` if sleeping is active in the world |
+| `%onlysleep_afk%` | `true` or `false` based on AFK state |
+| `%onlysleep_version%` | Installed plugin version |
+| `%onlysleep_platform%` | Detected platform (`Folia`, `Paper`, `Spigot`, or `Bukkit`) |
+| `%onlysleep_world_sleeping_<world>%` | Sleeping count in a named world |
+| `%onlysleep_world_required_<world>%` | Required count in a named world |
+| `%onlysleep_world_total_<world>%` | Total eligible players in a named world |
 
 ---
 
-## Building
-
-```bash
-git clone https://github.com/DemonZ-Development/Onlysleep.git
-cd Onlysleep
-./gradlew clean build
-```
-
-The compiled JAR is in `build/libs/`.
-
-## bStats
+## bStats (Paper / Folia / Spigot)
 
 [![bStats](https://bstats.org/signatures/bukkit/OnlySleep.svg)](https://bstats.org/plugin/bukkit/OnlySleep/31415)
 
-Onlysleep uses bStats for anonymous usage metrics. You can opt out in `plugins/bStats/config.yml`.
-
-## Links
-
-- [Website](https://demonz.org)
-- [GitHub](https://github.com/DemonZ-Development/Onlysleep)
-- [Discord](https://discord.gg/qkvkEaPryF)
-- [Twitter / X](https://x.com/DemonZ_Dev)
-- [YouTube](https://www.youtube.com/@DemonzDevelopment)
-- [demonzdevelopment@gmail.com](mailto:demonzdevelopment@gmail.com)
+Paper, Folia, and Spigot builds send anonymous usage data through bStats (`ID: 31415`). Disable telemetry in `plugins/bStats/config.yml`.
 
 ---
 
 ## Sponsored By
 
-<div align="center">
-  <a href="https://nexeu.zip">
-    <img src="https://whodoesntloveavatars.s3.fra.databucket.eu/assets/promo.png" alt="Nexeu Sponsor" width="600px">
-  </a>
-  <br>
-  Server hosting for this project is sponsored by <a href="https://nexeu.zip"><b>Nexeu Hosting</b></a>.
-</div>
+[![Nexeu Hosting](https://whodoesntloveavatars.s3.fra.databucket.eu/assets/promo.png)](https://nexeu.zip)
+
+Server hosting for this project is sponsored by [Nexeu Hosting](https://nexeu.zip).
