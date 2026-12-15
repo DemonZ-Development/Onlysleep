@@ -20,7 +20,7 @@ Sleep counts are kept per world. A player sleeping in one world will not skip th
 [*][b]Sound Effects[/b] — Configurable on bed-enter and night-skip
 [*][b]Smart Filtering[/b] — AFK (built-in, EssentialsX, CMI), spectators, creative, flying, exempt permissions, disabled gamemodes
 [*][b]Gamerule Management[/b] — Auto-manages playersSleepingPercentage
-[*][b]PlaceholderAPI[/b] — 12+ placeholders
+[*][b]PlaceholderAPI[/b] - 19 placeholders
 [*][b]Folia Support[/b] — Full regionized scheduler support
 [*][b]Update Checker[/b] — Automatic update notifications
 [*][b]bStats[/b] — Anonymous usage statistics (opt-out available)

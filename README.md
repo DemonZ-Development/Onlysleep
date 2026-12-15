@@ -34,7 +34,7 @@ One player sleeping is the default. If you want a different threshold, say half 
 - AFK detection (built-in tracker, plus EssentialsX and CMI)
 - Smart filtering: spectators, creative, flying, exempt permissions, disabled gamemodes
 - Automatic gamerule management for `playersSleepingPercentage`
-- PlaceholderAPI integration (12+ placeholders)
+- PlaceholderAPI integration (19 placeholders)
 - Update checker and bStats (anonymous, opt-out available)
 
 ## Installation
