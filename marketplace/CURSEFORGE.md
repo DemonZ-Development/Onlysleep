@@ -6,7 +6,7 @@ Onlysleep ships separate artifacts for CurseForge Bukkit Plugins (`Onlysleep-1.5
 
 ## Bukkit Plugins (`https://www.curseforge.com/minecraft/bukkit-plugins/onlysleep`)
 
-![Onlysleep](https://raw.githubusercontent.com/DemonZ-Development/Onlysleep/master/assets/banner.png)
+![Onlysleep](https://raw.githubusercontent.com/DemonZ-Development/Onlysleep/master/assets/banner.webp)
 
 # Onlysleep (Paper, Folia, Purpur, Spigot, Bukkit)
 
@@ -66,7 +66,7 @@ Additional permissions: `onlysleep.*`, `onlysleep.admin`, and `onlysleep.exempt`
 
 ## Minecraft Mods - Fabric (`https://www.curseforge.com/minecraft/mc-mods/onlysleep`)
 
-![Onlysleep](https://raw.githubusercontent.com/DemonZ-Development/Onlysleep/master/assets/banner.png)
+![Onlysleep](https://raw.githubusercontent.com/DemonZ-Development/Onlysleep/master/assets/banner.webp)
 
 # Onlysleep (Fabric)
 

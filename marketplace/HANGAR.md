@@ -1,4 +1,4 @@
-![Onlysleep](https://raw.githubusercontent.com/DemonZ-Development/Onlysleep/master/assets/banner.png)
+![Onlysleep](https://raw.githubusercontent.com/DemonZ-Development/Onlysleep/master/assets/banner.webp)
 
 # Onlysleep
 

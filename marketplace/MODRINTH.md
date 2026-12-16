@@ -19,8 +19,6 @@ Onlysleep `1.5.1` targets **Java 25 or newer** on recent server releases. Minecr
 
 ---
 
-![Features](https://raw.githubusercontent.com/DemonZ-Development/Onlysleep/master/assets/modrinth/features-heading.png)
-
 ### Core Features (Paper, Folia, Spigot, Fabric)
 
 - **Configurable threshold**: One-player sleep by default (`sleep-percentage: 0`), or any custom ratio up to `100%`

@@ -1,6 +1,6 @@
 <div align="center">
 
-![Onlysleep](assets/banner.png)
+![Onlysleep](assets/banner.webp)
 
 # Onlysleep
 

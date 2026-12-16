@@ -1,5 +1,5 @@
 [center]
-[img]https://raw.githubusercontent.com/DemonZ-Development/Onlysleep/master/assets/banner.png[/img]
+[img]https://raw.githubusercontent.com/DemonZ-Development/Onlysleep/master/assets/banner.webp[/img]
 
 [size=6][color=#00d875][b]Onlysleep[/b][/color][/size]
 [size=4][i]One player sleeps. Everyone wakes up.[/i][/size][/center]
